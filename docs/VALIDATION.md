@@ -39,7 +39,10 @@ stage with HTTP 403 Forbidden for api.github.com. Git push access does not estab
 access; no extra token was requested. PR creation requires this destination to be allowed
 and usable API authentication. The network draft adds api.github.com while preserving
 package-manager presets. This is saved configuration, not proof of runtime propagation.
-See FOUNDATION_PR.md for the prepared PR description.
+Foundation branch `foundation/jewelos-demo` was pushed successfully. The actual
+`gh pr create --draft --base main --head foundation/jewelos-demo --body-file
+docs/FOUNDATION_PR.md` attempt failed: POST https://api.github.com/graphql: Forbidden.
+No pull request was created. See FOUNDATION_PR.md for the prepared PR description.
 
 ## Saved cloud draft
 install_script: setup and init from /workspace/jewelos.

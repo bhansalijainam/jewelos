@@ -1,9 +1,9 @@
 # JewelOS engineering instructions
 
 ## Review gate
-This is the foundation phase. Do not implement custom application models, views,
-business logic, or demo seed data until the user explicitly approves the foundation.
-Foundation review does not authorize merging or production deployment.
+The user authorized the first customer-demo vertical slice on 2026-10-09.
+Implement only jewelry_inventory and jewelry_enquiry_crm plus fictional demo preparation.
+This authorization does not authorize merging or production deployment.
 
 ## Scope and constraints
 - Build on Odoo Community 18 native web UI, CRM, Sales, and Inventory.

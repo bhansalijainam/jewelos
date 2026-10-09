@@ -19,7 +19,9 @@ This authorization does not authorize merging or production deployment.
 ## Canonical context
 Read `docs/PRD.md`, `docs/ARCHITECTURE.md`, and the active task in `docs/TASKS.md`.
 `docs/DEMO_PLAN.md` owns the rehearsal; `docs/CLIENT_FEEDBACK.md` owns feedback.
-`docs/VALIDATION.md` records executed checks and blockers.
+`docs/VALIDATION.md` preserves foundation history; `docs/SPRINT1_VALIDATION.md` owns current
+executed evidence. `docs/DEMO_RUNBOOK.md` owns client walkthrough steps and
+`docs/CLIENT_DEMO_FEEDBACK.md` owns questions for the demo.
 
 ## Skills
 Codex discovers repository skills at `.agents/skills/*/SKILL.md` on a new session.
@@ -30,8 +32,10 @@ Odoo conventions override generic pytest/framework examples: use Odoo
 Do not install upstream ECC wholesale or enable hooks, MCP servers, or extra agents.
 
 ## Development and evidence
-Use `scripts/dev.sh setup`, `scripts/dev.sh init`, `scripts/dev.sh up`, and
-`scripts/dev.sh smoke`; see README for credentials and lifecycle.
+Use `scripts/dev.sh setup`, `init`, `up`, `demo-data` (opt-in), and `demo-check`;
+use `scripts/dev.sh test` for the isolated Odoo test database. See README for credentials
+and lifecycle. Native sale confirmation reserves; native delivery reduces on-hand.
+No overselling or concurrency guarantee is implemented in this slice.
 After approval, implement one backlog item per small PR, with RED/GREEN evidence
 for business behavior. Test ACLs as non-admin users. Record actual test counts,
 skips, failures and commands; a zero-test run is not a pass.

@@ -23,8 +23,12 @@ class TestJewelryEnquiry(TransactionCase):
         cls.partner = cls.env['res.partner'].create({'name': 'Fictional Test Customer',
             'email': 'fictional.test@example.com'})
         cls.products = cls.env['product.product'].create([
-            {'name': 'Fictional Test Ring', 'type': 'consu', 'is_storable': True, 'list_price': 45000},
-            {'name': 'Fictional Test Necklace', 'type': 'consu', 'is_storable': True, 'list_price': 90000}])
+            {'name': 'Fictional Test Ring', 'type': 'consu', 'is_storable': True, 'list_price': 45000,
+             'jewelry_category': 'ring', 'metal_type': 'gold', 'purity': '18k',
+             'gross_weight': 5.2, 'net_metal_weight': 4.8, 'barcode': 'TEST-FLOW-R001'},
+            {'name': 'Fictional Test Necklace', 'type': 'consu', 'is_storable': True, 'list_price': 90000,
+             'jewelry_category': 'necklace', 'metal_type': 'gold', 'purity': '22k',
+             'gross_weight': 12, 'net_metal_weight': 12, 'barcode': 'TEST-FLOW-N001'}])
         cls.source = cls.env['utm.source'].create({'name': 'Fictional walk-in'})
         cls.new = cls.env['crm.stage'].create({'name': 'Test New', 'sequence': 1})
         cls.qualified = cls.env['crm.stage'].create({'name': 'Test Qualified', 'sequence': 2})

@@ -1,66 +1,60 @@
 # Architecture
 
-Status: proposed application architecture; container foundation is implemented.
+Implemented: two addons on pinned Odoo Community 18 + PostgreSQL 16.13, using the native
+web client, ORM, CRM/Sales rules and stock engine. No extra application services.
 
 ```mermaid
 flowchart LR
-  U[Salesperson / manager] --> O[Odoo Community 18 native UI]
-  O --> C[CRM + sale_crm]
-  O --> S[Sales + sale_stock]
-  O --> I[Inventory]
-  C --> J[Custom addons under addons/]
-  S --> J
-  I --> J
+  U[Salesperson / manager] --> O[Odoo 18 native UI]
+  O --> I[Jewelry Inventory: product.template / product.product]
+  O --> C[Jewelry Enquiries: crm.lead]
+  C --> S[Native sale_crm quotation / sale.order]
+  S --> K[Native sale_stock reservation / stock.picking delivery]
   O --> P[(PostgreSQL 16)]
-  O --> F[Odoo filestore volume]
+  O --> F[Filestore volume]
 ```
 
-## Boundaries and reuse
-A single Odoo process and PostgreSQL service. Odoo official image includes its Python
-runtime and dependencies; no host Python installation or separate frontend build is needed.
-Digest pins make the selected image artifacts immutable; updates require reviewed pin changes
-and a fresh initialization/smoke run. Standard modules: `crm`, `sale_management`,
-`sale_crm`, `sale_stock`, `stock`. Their source stays untouched.
-
-| Planned addon | Dependencies | Responsibility |
+| Addon | Dependencies | Implemented responsibility |
 |---|---|---|
-| jewelos_inventory | product, stock, sale_stock | Extend product.template jewelry fields and native views; piece availability checks |
-| jewelos_crm | crm, sale_crm, jewelos_inventory | Extend crm.lead with candidate product links and enquiry views |
+| jewelry_inventory | stock, sale_stock | Jewelry attributes and constraints on product.template; native item identifier validation; product views and filtered inventory action |
+| jewelry_enquiry_crm | jewelry_inventory, sale_crm, sale_management | Budget, follow-up date, preferences, candidate product links and native CRM form/action |
 
-Product.template owns jewelry attributes; product.product identifies the saleable stock
-item. Use no variants initially. CRM enquiries are opportunities (`crm.lead`) rather than
-a parallel CRM model. Customers are `res.partner`; assignees are native `res.users`.
-Quotation/order is `sale.order`, linked through native `opportunity_id`; lines reference
-`product.product`. Stock moves and quants own inventory. Price is `list_price`, copied
-by native pricing to order lines; discounts/taxes retain standard Odoo behavior.
+Native fields own product name, SKU/default_code, item identifier/barcode, price/cost,
+image, vendors, quantity and stock availability. Metadata lives on product.template and
+is available on variants by native delegation. No variant workflow is added; one piece
+per stock-managed product, with one variant, is the demo assumption.
+Odoo 18 goods are `type=consu` with `is_storable=True`, not the older `type=product`.
 
-## Inventory decision
-Keep Odoo's standard distinction: confirmation reserves stock and affects forecast;
-on-hand falls at delivery validation. Never decrement a product quantity directly on
-sale confirmation or automatically mark a shipment delivered. The demo explicitly shows
-both actions. Unique-piece overselling validation must cover repeated confirmation,
-unavailable stock, simultaneous orders, and cancellation releasing reservations.
-A Python constraint alone is not a proven concurrent-sale safeguard.
+CRM owns customer (res.partner), assignment (user_id), source (source_id/utm.source),
+stages (stage_id) and quotation link. Budget uses native company_currency. Candidate
+products are many-to-many product.product alternatives, not automatic order lines.
+The native New Quotation action preserves partner/opportunity/assignee defaults; the
+salesperson chooses the final product on sale.order.line. Demo INR pricelist is configured
+on fictional customers; taxes disabled only on fictional demo products.
 
-## Security and operations
-Use native CRM/Sales/Inventory groups and record rules. Test salesperson access without
-administrator privileges, including another salesperson's records. Avoid sudo to bypass
-ACLs. Config has one demo database, disabled database listing and dbfilter, loopback HTTP,
-no exposed database, no SMTP or third-party secrets. PostgreSQL credentials live in
-ignored `.env`; web login must be changed before demo sharing. Production TLS, backups,
-identity policy, and real customer data handling require a separate deployment design.
+The jewelry page and inventory list show image, SKU, metal/purity, price, native on-hand
+and free/unreserved quantity. Weight constraints apply only to jewelry-classified products.
+Barcode required validation runs after Odoo's template/variant creation lifecycle; native
+barcode uniqueness is reused. No custom quantity or sale confirmation override exists.
 
-Named database and filestore volumes survive container restarts. Initialization is a
-one-shot Odoo command; the web process is started separately and must restart in new cloud
-tasks. Custom code is mounted read-only into `/mnt/extra-addons`.
+## Security / stock semantics
+No new ACL tables or broad sudo in application code. Own-documents CRM/Sales users see
+own and unassigned opportunities/orders; another salesperson cannot read/write assigned
+records. Sales users can read product details and quants, not maintain product attributes
+or directly change quants. sale_stock grants native picking/move permissions; its Delivery
+smart button is shown to stock users. The manager handles the handover in the runbook.
 
-## Validation strategy
-Foundation: Compose parse, database initialization, authenticated Odoo RPC module check,
-login HTML, restart persistence. After review: Odoo TransactionCase/Form tests for fields,
-links, constraints, assignment, quotations and stock flow; HttpCase or manual UI rehearsal
-for the customer journey. Tests live in addon tests/ and run against an isolated test DB.
-Use Odoo test tags selecting custom addons and verify nonzero test counts. Do not install
-pytest into Odoo merely to follow generic ECC examples.
+Confirmation reserves available stock; delivery validation reduces on-hand. Odoo can
+confirm stockless/backordered orders. Exclusive-piece overselling and concurrency control
+are explicitly deferred, replacing the original foundation's stronger guard expectation.
+Returns and cancellation use native operations for rehearsal/reset, not new product scope.
 
-References: https://www.odoo.com/documentation/18.0/developer/reference/backend/testing.html
-and https://github.com/odoo/docker/tree/master/18.0 .
+## Runtime / data
+Loopback port 8069, no PostgreSQL host port, read-only addon/config mounts, persistent DB
+and filestore volumes, no SMTP. Native fixtures are disabled; demo_seed.py is opt-in and
+uses stable external IDs, native inventory adjustments and randomly generated local
+credentials. Rerunning it does not restock sold pieces. Client deployment is not configured.
+
+See SPRINT1_ASSUMPTIONS.md for inspection/decisions, SPRINT1_VALIDATION.md for actual
+behavioral and browser evidence, and README.md for startup/testing commands.
+Official reference: https://www.odoo.com/documentation/18.0/developer/reference/backend/testing.html

@@ -1,40 +1,62 @@
-# JewelOS
+# JewelOS — first customer demo slice
 
-Odoo Community foundation for a jewelry inventory and sales demo. Custom application
-implementation is pending foundation review; jewelry-specific features are not built yet.
+Odoo Community 18 native UI for jewelry inventory, customer enquiries, CRM and sales.
+Custom addons: `jewelry_inventory` and `jewelry_enquiry_crm`. No core changes, separate
+frontend, AI inference or real customer data. Current-instance tests and rehearsal are
+reported in [Sprint 1 validation](docs/SPRINT1_VALIDATION.md).
 
-## Quick start
-Requires Docker Engine and Compose v2, approximately 4 GB RAM and 5 GB free disk.
-Images are pinned by digest in `compose.yaml`: Odoo 18.0 and PostgreSQL 16.13.
+## Exact startup (engineer)
+Requires Docker Engine, Compose v2, host Python 3, about 4 GB RAM / 5 GB disk.
+Odoo and PostgreSQL are pinned by digest in compose.yaml. From the checkout:
 
 ```bash
+cd /workspace/jewelos
 ./scripts/dev.sh setup
-# Edit ignored .env: choose POSTGRES_PASSWORD before first database start.
 ./scripts/dev.sh init
 ./scripts/dev.sh up
-./scripts/dev.sh smoke
+./scripts/dev.sh demo-data
+./scripts/dev.sh demo-check
 ```
 
-Open the Odoo UI locally on port 8069. Initial Odoo login is `admin` / `admin`;
-change it immediately through Preferences before sharing a demo.
-After changing it, export `ODOO_SMOKE_LOGIN` and `ODOO_SMOKE_PASSWORD` securely
-in your shell before running smoke; the script passes their names, never prints values. This is a disposable,
-loopback-only development environment, not a public deployment. No outgoing mail is configured.
-`init` installs native CRM, Sales, and Inventory with upstream demo records disabled.
-It is safe to rerun and stops the web service while updating the database.
+`init` installs native apps and both addons. On addon changes, explicitly update them
+before restarting: `docker compose run --rm --no-deps odoo odoo -d jewelos_demo
+--update jewelry_inventory,jewelry_enquiry_crm --stop-after-init --without-demo=all
+--no-http` while the web service is stopped. Do not drop demo data to upgrade addons.
+
+`setup` creates an ignored random PostgreSQL password only if .env is absent. `demo-data`
+is opt-in: creates fictional fixtures and unique random account passwords in ignored
+`.local/demo_credentials.json` (mode 600, directory 700). It rotates admin/admin only
+if that initial credential still authenticates. Existing accounts/passwords are preserved.
+If credentials were changed outside the helper, update the ignored local file securely;
+do not reset user passwords by rerunning the seed. Never commit or paste credentials.
+
+Open the local Odoo UI on port 8069. Presenter accounts: `demo.sales1@example.com`
+and `demo.manager@example.com`; obtain their unique passwords locally. This remains
+loopback-only development/demo, with no SMTP or public customer deployment. A public
+rollout requires a separate reviewed hosting, TLS, credentials and data-handling design.
+
+## Checks and lifecycle
 
 ```bash
+./scripts/dev.sh test        # Isolated jewelos_test_sprint1 DB; actual Odoo addon tests
+./scripts/dev.sh demo-check  # Auth, fixture counts, addons and sample ring availability
 ./scripts/dev.sh logs
-./scripts/dev.sh down  # Keeps database and filestore volumes.
+./scripts/dev.sh down        # Retains database and filestore volumes
 ```
 
-PostgreSQL has no host port. Named volumes retain data; do not remove them casually.
-Changing the database password in `.env` does not rotate an already-initialized volume.
-Use a fresh Compose project or explicitly rotate PostgreSQL credentials for that case.
-Use `docker compose -p jewelos-rehearsal ...` with the same env file for a separate rehearsal;
-do not run both web services on port 8069 at once.
+After seeding, use demo-check rather than the initial smoke's default admin password.
+The foundation `smoke` command also accepts securely exported ODOO_SMOKE_LOGIN/PASSWORD.
+Database password changes in .env do not rotate an existing PostgreSQL volume.
+Live services need restarting in new cloud tasks; fresh-task restoration is unverified.
 
-Custom addons belong in `addons/`; no addon is implemented in this PR.
-See [PRD](docs/PRD.md), [architecture](docs/ARCHITECTURE.md),
-[demo plan](docs/DEMO_PLAN.md), [backlog](docs/TASKS.md),
-[ECC installation](docs/ECC_INTEGRATION.md), and [validation](docs/VALIDATION.md).
+Optional browser validation needs existing Node/Playwright and Chromium, not application
+infrastructure: `node scripts/browser_demo_check.cjs` checks read/display and opens an
+unsaved quotation. With `--create-enquiry --sale`, it creates fictional rehearsal records
+and confirms a sale; `node scripts/browser_delivery_check.cjs` validates the identified
+handover and quotation PDF. Then `python3 scripts/return_rehearsal.py` performs a guarded
+native return and `./scripts/dev.sh demo-check` verifies the primary ring is available.
+Do not run sale/delivery/return helpers against customer or production data.
+
+See [demo runbook](docs/DEMO_RUNBOOK.md), [client questions](docs/CLIENT_DEMO_FEEDBACK.md),
+[PRD](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [backlog](docs/TASKS.md) and
+[ECC integration](docs/ECC_INTEGRATION.md). Foundation evidence remains in VALIDATION.md.

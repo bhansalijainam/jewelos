@@ -20,7 +20,7 @@ PY
     docker compose up -d --wait db
     docker compose stop odoo
     docker compose run --rm --no-deps odoo odoo \
-      -d jewelos_demo --init crm,sale_management,sale_crm,sale_stock,stock \
+      -d jewelos_demo --init crm,sale_management,sale_crm,sale_stock,stock,jewelry_inventory,jewelry_enquiry_crm \
       --without-demo=all --stop-after-init --no-http
     ;;
   up) docker compose up -d --wait --wait-timeout 300 ;;
@@ -30,7 +30,10 @@ PY
     [[ -z "${ODOO_SMOKE_PASSWORD:-}" ]] || smoke_env+=(-e ODOO_SMOKE_PASSWORD)
     docker compose exec -T "${smoke_env[@]}" odoo python3 - < scripts/smoke.py
     ;;
+  demo-data) python3 scripts/seed_demo.py ;;
+  demo-check) python3 scripts/check_demo.py ;;
+  test) ./scripts/test_addons.sh ;;
   logs) docker compose logs --tail=100 "${2:-odoo}" ;;
   down) docker compose down ;;
-  *) echo 'Usage: scripts/dev.sh {setup|init|up|smoke|logs [service]|down}' >&2; exit 2 ;;
+  *) echo 'Usage: scripts/dev.sh {setup|init|up|smoke|demo-data|demo-check|test|logs [service]|down}' >&2; exit 2 ;;
 esac

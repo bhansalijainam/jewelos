@@ -72,3 +72,13 @@ class TestJewelryInventory(TransactionCase):
         self.assertEqual(product.with_user(salesperson).read(['metal_type'])[0]['metal_type'], 'gold')
         with self.assertRaises(AccessError):
             product.with_user(salesperson).write({'gross_weight': 6})
+
+    def test_create_from_native_variant_model(self):
+        product = self.env['product.product'].create(self.values())
+        self.assertEqual(product.barcode, 'TEST-JEW-0001')
+        self.assertEqual(product.jewelry_category, 'ring')
+
+    def test_cannot_clear_existing_piece_identifier(self):
+        product = self.env['product.template'].create(self.values()).product_variant_id
+        with self.assertRaises(ValidationError), self.cr.savepoint():
+            product.write({'barcode': False})

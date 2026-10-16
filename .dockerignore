@@ -1,0 +1,7 @@
+**
+!addons/
+!addons/**
+!config/
+!config/odoo.conf
+!deploy/
+!deploy/Dockerfile

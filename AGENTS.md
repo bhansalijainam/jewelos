@@ -3,7 +3,9 @@
 ## Review gate
 The user authorized the first customer-demo vertical slice on 2026-10-09.
 Implement only jewelry_inventory and jewelry_enquiry_crm plus fictional demo preparation.
-This authorization does not authorize merging or production deployment.
+The user also authorized a shareable fictional-demo deployment on 2026-10-16.
+Use a configured hosting target and HTTPS; no production rollout or merging is authorized.
+See docs/DEMO_DEPLOYMENT.md for current deployment status and remaining prerequisites.
 
 ## Scope and constraints
 - Build on Odoo Community 18 native web UI, CRM, Sales, and Inventory.

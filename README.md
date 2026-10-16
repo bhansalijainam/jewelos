@@ -60,3 +60,8 @@ Do not run sale/delivery/return helpers against customer or production data.
 See [demo runbook](docs/DEMO_RUNBOOK.md), [client questions](docs/CLIENT_DEMO_FEEDBACK.md),
 [PRD](docs/PRD.md), [architecture](docs/ARCHITECTURE.md), [backlog](docs/TASKS.md) and
 [ECC integration](docs/ECC_INTEGRATION.md). Foundation evidence remains in VALIDATION.md.
+
+Shareable-demo deployment preparation and current hosting prerequisites are in
+[DEMO_DEPLOYMENT.md](docs/DEMO_DEPLOYMENT.md).
+[REA assessment](docs/REA_ASSESSMENT.md) explains why REA is optional research tooling,
+with no feature/runtime integration for this demo.

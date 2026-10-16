@@ -1,0 +1,43 @@
+name: jewelos-hosted-demo
+services:
+  db:
+    image: postgres:16.13-bookworm@sha256:472efd9a66f2b2f1a5aeb18b28de74332e6ef88c2b93a1a5d812fb6db67a5f60
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a unique database password in an ignored env file}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U odoo -d postgres']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  odoo:
+    image: jewelos-demo:sprint1
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: db
+      USER: odoo
+      PASSWORD: ${POSTGRES_PASSWORD:?Set a unique database password in an ignored env file}
+    command: [odoo, --proxy-mode, --no-database-list]
+    ports:
+      - '127.0.0.1:18069:8069'
+    volumes:
+      - odoo-data:/var/lib/odoo
+    healthcheck:
+      test: [CMD, python3, -c, "import urllib.request; r=urllib.request.urlopen('http://127.0.0.1:8069/web/login', timeout=5); assert r.status == 200"]
+      interval: 10s
+      timeout: 6s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+volumes:
+  db-data:
+  odoo-data:

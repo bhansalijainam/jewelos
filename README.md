@@ -65,3 +65,7 @@ Shareable-demo deployment preparation and current hosting prerequisites are in
 [DEMO_DEPLOYMENT.md](docs/DEMO_DEPLOYMENT.md).
 [REA assessment](docs/REA_ASSESSMENT.md) explains why REA is optional research tooling,
 with no feature/runtime integration for this demo.
+
+For the selected temporary hosting path, use
+[Codespaces + Supabase](docs/CODESPACES_SUPABASE.md). The .devcontainer configuration
+starts Odoo only when the required secure database settings are present.

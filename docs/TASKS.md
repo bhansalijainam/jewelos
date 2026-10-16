@@ -15,6 +15,10 @@ Addon names and demo dataset supersede the original D1–D8 foundation plan.
 The reviewable implementation and exact test outcomes are in SPRINT1_VALIDATION.md.
 No full product implementation, AI or Odoo core modifications. No merge/deployment authorized.
 
+See [CRM_GAP_ANALYSIS.md](CRM_GAP_ANALYSIS.md) for native CRM capabilities already
+available versus missing configuration/integration. Prioritize native follow-up
+activities, useful tags/lost reasons and reporting before expanding infrastructure.
+
 ## Recommended Sprint 2, after client feedback
 | Priority | Small task | Independently testable outcome |
 |---|---|---|

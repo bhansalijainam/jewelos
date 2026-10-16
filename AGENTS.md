@@ -42,3 +42,10 @@ After approval, implement one backlog item per small PR, with RED/GREEN evidence
 for business behavior. Test ACLs as non-admin users. Record actual test counts,
 skips, failures and commands; a zero-test run is not a pass.
 Inspect diffs before commits; update affected docs. Never claim a test ran when it did not.
+
+## Codespaces demo runtime
+For the selected Codespaces + Supabase path, follow docs/CODESPACES_SUPABASE.md.
+Inside that container use scripts/codespaces_demo.py start/status/stop; the Docker-based
+dev.sh workflow is for the separate local environment. Use only a dedicated Supabase
+project with the restricted role and verified TLS. Preserve its matching filestore volume;
+never run test suites or database resets against the remotely shared demo database.

@@ -30,10 +30,10 @@ def thumbnail(category):
     return base64.b64encode(output.getvalue()).decode()
 
 
-def seed_demo(env, credentials):
+def seed_demo(env, credentials, expected_database='jewelos_demo'):
     """Create once via stable external IDs; a rerun never replenishes sold stock."""
-    if env.cr.dbname != 'jewelos_demo':
-        raise RuntimeError('Demo fixture may only run on jewelos_demo')
+    if env.cr.dbname != expected_database:
+        raise RuntimeError('Demo fixture database does not match the explicitly selected target')
     prefix = 'jewelos_demo'
 
     def ensure(name, model, values):

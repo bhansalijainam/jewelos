@@ -1,6 +1,8 @@
 # Shareable demo deployment
 
 Status, 2026-10-16: demo verified locally; no external host or public URL provisioned.
+The user selected Codespaces + Supabase for the temporary demo. See
+[CODESPACES_SUPABASE.md](CODESPACES_SUPABASE.md) for setup, verified scope and account blockers.
 The user authorized deployment for looking at the fictional demo, not a production rollout.
 A hosting target/account and HTTPS address are still required. The current cloud runtime
 has no outbound deployment identity, deployment secret or inbound URL capability configured.

@@ -2,7 +2,11 @@
 
 ## Review gate
 The user authorized the first customer-demo vertical slice on 2026-10-09.
-Implement only jewelry_inventory and jewelry_enquiry_crm plus fictional demo preparation.
+Sprint 1 delivered jewelry_inventory and jewelry_enquiry_crm plus fictional demo preparation.
+On 2026-11-16 the user set the product vision: a jewelry OS covering supply chain, inventory,
+Shopify, an Odoo web shop, B2B dealer and customer portals. Roadmap phases are in docs/PRD.md;
+implement one phase at a time. Phase 1 (authorized) is the jewelry_shopify addon.
+Extend native Community modules (docs/ODOO_FEATURE_MAP.md) before writing new ones.
 The user also authorized a shareable fictional-demo deployment on 2026-10-16.
 Use a configured hosting target and HTTPS; no production rollout is authorized.
 Merge pull requests only when the user explicitly asks in the current conversation;
@@ -14,6 +18,8 @@ The hosted path is render.yaml + deploy/hosted_entrypoint.py (docs/RENDER_DEPLOY
 - Build on Odoo Community 18 native web UI, CRM, Sales, and Inventory.
 - Never modify Odoo core. Put all custom code in `addons/`.
 - No separate frontend, speculative AI features, real customer data, or extra services.
+  External integrations (Shopify) run inside Odoo addons; secrets come from env/system-only fields.
+- Do not analyze or copy Odoo Enterprise code; REA is not used on available source.
 - Use Odoo ORM and native access controls; avoid raw SQL and broad `sudo()`.
 - Use synthetic contacts with reserved example.com addresses.
 - Preserve pinned container digests. Never commit `.env`, credentials, database dumps,

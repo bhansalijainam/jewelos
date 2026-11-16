@@ -1,4 +1,24 @@
-# JewelOS first customer-demo slice
+# JewelOS product requirements
+
+## Vision (set by the user 2026-11-16)
+An operating system for a jewelry company that both manufactures in-house and outsources to
+karigars: supply chain, inventory, Shopify, an Odoo web shop, a B2B dealer portal and a
+customer portal, on Odoo 18 Community. Feature availability: ODOO_FEATURE_MAP.md.
+
+| Phase | Scope | Status |
+|---|---|---|
+| 1 | Shopify listing sync: publish pieces, free-stock sync, order import, fulfilment | In progress |
+| 2 | Gold-rate pricing: metal rate × net weight + making charge + stones + GST | Planned |
+| 3 | Supply chain: purchasing, karigar job work by weight/wastage, in-house workshop | Planned |
+| 4 | Portals: Odoo web shop, B2B dealer portal, customer portal | Planned |
+| 5 | Showroom POS, GST invoicing, old-gold exchange | Planned |
+
+Phase 1 acceptance: a published jewelry piece appears on Shopify with images, specs and
+price; its Shopify stock equals Odoo free quantity; a Shopify order becomes a confirmed
+Odoo sale order exactly once; validating the Odoo delivery fulfils the Shopify order;
+unknown items or stock conflicts are flagged, never dropped. Details: SHOPIFY.md.
+
+# Sprint 1: first customer-demo slice
 
 Status: implemented; executed evidence and limits in SPRINT1_VALIDATION.md. The user
 explicitly authorized the slice on 2026-10-09. This is not a full-product or production milestone.

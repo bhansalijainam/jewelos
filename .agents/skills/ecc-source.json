@@ -1,0 +1,24 @@
+{
+  "repository": "https://github.com/affaan-m/ecc",
+  "commit": "ef648e01899ba3e8dc6371642deaaf64b4477775",
+  "unmodified": {
+    "skills/python-patterns/SKILL.md": "103e0130dac33a49d26705fc5a2df804980fcab6a0138d65bc7f370a987d49f6",
+    "skills/python-testing/SKILL.md": "b9f7a158dae3b6c06c9c75ffe84e27a1edc86092d2afdcb39e96fc2569902eb7"
+  },
+  "adapted": {
+    "jewelos-planning": [
+      "agents/planner.md"
+    ],
+    "jewelos-tdd": [
+      "skills/tdd-workflow/SKILL.md",
+      "skills/python-testing/SKILL.md"
+    ],
+    "jewelos-review": [
+      "agents/python-reviewer.md",
+      "skills/verification-loop/SKILL.md"
+    ],
+    "jewelos-docs": [
+      "skills/living-docs-governance/SKILL.md"
+    ]
+  }
+}

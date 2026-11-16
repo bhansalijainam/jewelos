@@ -1,0 +1,52 @@
+# JewelOS engineering instructions
+
+## Review gate
+The user authorized the first customer-demo vertical slice on 2026-10-09.
+Implement only jewelry_inventory and jewelry_enquiry_crm plus fictional demo preparation.
+The user also authorized a shareable fictional-demo deployment on 2026-10-16.
+Use a configured hosting target and HTTPS; no production rollout or merging is authorized.
+See docs/DEMO_DEPLOYMENT.md for current deployment status and remaining prerequisites.
+The hosted path is render.yaml + deploy/hosted_entrypoint.py (docs/RENDER_DEPLOY.md).
+
+## Scope and constraints
+- Build on Odoo Community 18 native web UI, CRM, Sales, and Inventory.
+- Never modify Odoo core. Put all custom code in `addons/`.
+- No separate frontend, speculative AI features, real customer data, or extra services.
+- Use Odoo ORM and native access controls; avoid raw SQL and broad `sudo()`.
+- Use synthetic contacts with reserved example.com addresses.
+- Preserve pinned container digests. Never commit `.env`, credentials, database dumps,
+  or filestore contents. The environment is for local development/demo only.
+- Use the existing checkout; cloud tasks are isolated already. Do not create a worktree
+  unless the user requests one.
+
+## Canonical context
+Read `docs/PRD.md`, `docs/ARCHITECTURE.md`, and the active task in `docs/TASKS.md`.
+`docs/DEMO_PLAN.md` owns the rehearsal; `docs/CLIENT_FEEDBACK.md` owns feedback.
+`docs/VALIDATION.md` preserves foundation history; `docs/SPRINT1_VALIDATION.md` owns current
+executed evidence. `docs/DEMO_RUNBOOK.md` owns client walkthrough steps and
+`docs/CLIENT_DEMO_FEEDBACK.md` owns questions for the demo.
+
+## Skills
+Codex discovers repository skills at `.agents/skills/*/SKILL.md` on a new session.
+Use `$jewelos-planning`, `$python-patterns`, `$jewelos-tdd`, `$python-testing`,
+`$jewelos-review`, and `$jewelos-docs` when relevant. See `docs/ECC_INTEGRATION.md`.
+Odoo conventions override generic pytest/framework examples: use Odoo
+`TransactionCase`, `Form`, and `HttpCase` with Odoo's own test runner for addons.
+Do not install upstream ECC wholesale or enable hooks, MCP servers, or extra agents.
+
+## Development and evidence
+Use `scripts/dev.sh setup`, `init`, `up`, `demo-data` (opt-in), and `demo-check`;
+use `scripts/dev.sh test` for the isolated Odoo test database. See README for credentials
+and lifecycle. Native sale confirmation reserves; native delivery reduces on-hand.
+No overselling or concurrency guarantee is implemented in this slice.
+After approval, implement one backlog item per small PR, with RED/GREEN evidence
+for business behavior. Test ACLs as non-admin users. Record actual test counts,
+skips, failures and commands; a zero-test run is not a pass.
+Inspect diffs before commits; update affected docs. Never claim a test ran when it did not.
+
+## Codespaces demo runtime
+For the selected Codespaces + Supabase path, follow docs/CODESPACES_SUPABASE.md.
+Inside that container use scripts/codespaces_demo.py start/status/stop; the Docker-based
+dev.sh workflow is for the separate local environment. Use only a dedicated Supabase
+project with the restricted role and verified TLS. Preserve its matching filestore volume;
+never run test suites or database resets against the remotely shared demo database.

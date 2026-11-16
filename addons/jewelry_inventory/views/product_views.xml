@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="product_template_form_jewelry" model="ir.ui.view">
+        <field name="name">product.template.form.jewelry</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="product.product_template_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Jewelry" name="jewelry">
+                    <group>
+                        <group string="Piece">
+                            <field name="jewelry_category"/>
+                            <field name="metal_type" required="jewelry_category != False"/>
+                            <field name="purity" required="jewelry_category != False"/>
+                            <field name="barcode" string="Item Identifier (Barcode)" required="jewelry_category != False"/>
+                            <field name="default_code" string="SKU / Internal Reference"/>
+                        </group>
+                        <group string="Weight and gemstone">
+                            <field name="gross_weight"/>
+                            <field name="net_metal_weight"/>
+                            <field name="gemstone_type"/>
+                            <field name="gemstone_carat"/>
+                        </group>
+                        <group string="Certificate">
+                            <field name="certificate_number"/>
+                            <field name="certificate_authority"/>
+                        </group>
+                    </group>
+                    <p class="text-muted">Weights are in grams; gemstone weight is in carats. Price, image, cost, vendors and stock use standard Odoo fields. Confirmation reserves stock; delivery validation reduces on-hand.</p>
+                </page>
+            </xpath>
+        </field>
+    </record>
+    <record id="jewelry_product_list" model="ir.ui.view">
+        <field name="name">product.product.jewelry.list</field>
+        <field name="model">product.product</field>
+        <field name="arch" type="xml">
+            <list string="Jewelry Inventory">
+                <field name="image_128" string="Photo" widget="image" options="{'size': [40, 40]}"/>
+                <field name="name"/>
+                <field name="default_code" string="SKU"/>
+                <field name="barcode" string="Item ID" optional="hide"/>
+                <field name="jewelry_category"/>
+                <field name="metal_type"/>
+                <field name="purity"/>
+                <field name="gross_weight" optional="show"/>
+                <field name="gemstone_type" optional="show"/>
+                <field name="currency_id" column_invisible="True"/>
+                <field name="lst_price" string="Selling Price" widget="monetary"/>
+                <field name="qty_available" string="On Hand"/>
+                <field name="free_qty" string="Available / Unreserved"/>
+            </list>
+        </field>
+    </record>
+    <record id="jewelry_product_search" model="ir.ui.view">
+        <field name="name">product.product.jewelry.search</field>
+        <field name="model">product.product</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" filter_domain="['|', '|', ('name', 'ilike', self), ('default_code', 'ilike', self), ('barcode', 'ilike', self)]"/>
+                <field name="jewelry_category"/>
+                <field name="metal_type"/>
+                <field name="purity"/>
+                <filter name="available" string="Available" domain="[('free_qty', '&gt;', 0)]"/>
+                <filter name="unavailable" string="No Unreserved Stock" domain="[('free_qty', '&lt;=', 0)]"/>
+                <group>
+                    <filter name="category" string="Category" context="{'group_by': 'jewelry_category'}"/>
+                    <filter name="metal" string="Metal" context="{'group_by': 'metal_type'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_jewelry_inventory" model="ir.actions.act_window">
+        <field name="name">Jewelry Inventory</field>
+        <field name="res_model">product.product</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="jewelry_product_list"/>
+        <field name="search_view_id" ref="jewelry_product_search"/>
+        <field name="domain">[('jewelry_category', '!=', False)]</field>
+        <field name="context">{'default_type': 'consu', 'default_is_storable': True, 'default_jewelry_category': 'ring', 'default_metal_type': 'gold', 'default_purity': '18k'}</field>
+    </record>
+    <menuitem id="menu_jewelry_root" name="Jewelry Inventory" action="action_jewelry_inventory" sequence="25"
+        groups="sales_team.group_sale_salesman,stock.group_stock_manager,product.group_product_manager"/>
+</odoo>

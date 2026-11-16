@@ -1,0 +1,34 @@
+# JewelOS demo backlog
+
+The user's 2026-10-09 vertical-slice instruction authorized implementation after foundation.
+Addon names and demo dataset supersede the original D1–D8 foundation plan.
+
+| Sprint 1 task | State | Verification |
+|---|---|---|
+| Inspect Odoo models, native views and ACLs; record assumptions | Done | SPRINT1_ASSUMPTIONS.md |
+| jewelry_inventory metadata/constraints/native views | Done | Jewelry field/create/validation/ACL tests; browser inventory and Jewelry tab |
+| jewelry_enquiry_crm linked candidates/budget/follow-up/preferences | Done | Enquiry multi-product/assignment/access tests; browser CRM display |
+| Native quotation, reservation, delivery and cancellation | Done | Odoo Form workflow as salesperson/manager; native browser sale/delivery and PDF |
+| Fictional opt-in 15/10/12/3 dataset and unique credentials | Done | Seed/rerun and authenticated fixture/account checks |
+| Non-engineer demo runbook and client questions | Done | DEMO_RUNBOOK.md; CLIENT_DEMO_FEEDBACK.md |
+| Hosted demo: Render Blueprint, DB-stored attachments, pipeline-spread fixture, Photo column label | Done (simulated) | RENDER_DEPLOY.md; owner's Render deploy pending |
+
+The reviewable implementation and exact test outcomes are in SPRINT1_VALIDATION.md.
+No full product implementation, AI or Odoo core modifications. No merge/deployment authorized.
+
+See [CRM_GAP_ANALYSIS.md](CRM_GAP_ANALYSIS.md) for native CRM capabilities already
+available versus missing configuration/integration. Prioritize native follow-up
+activities, useful tags/lost reasons and reporting before expanding infrastructure.
+
+## Recommended Sprint 2, after client feedback
+| Priority | Small task | Independently testable outcome |
+|---|---|---|
+| P0 | Decide individual-piece reservation/overselling policy | Written client decision; reproduce two competing native orders before choosing a guarded design |
+| P0 | Implement approved reservation guard | Transaction/concurrency and cancellation tests; no custom stock deduction |
+| P1 | Validate jewelry pricing, discounts and tax requirements | Client examples mapped to native pricelist/tax rules; approved fixed-price/tax fixtures |
+| P1 | Follow-up activities/reminders if requested | Native activity deadline visible and completion tracked; no separate scheduler |
+| P1 | Refine permissions/team sharing based on client roles | Non-admin own/team/all read/write tests, no broad sudo |
+| P2 | Decide SKU vs serial/size/variant tracking | Concrete client inventory examples and native Odoo fit; no speculative model expansion |
+
+Production hosting/TLS/backups/identity/data handling are a separate reviewed workstream.
+AI and messaging remain deferred until operational value and requirements are established.

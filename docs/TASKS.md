@@ -11,6 +11,7 @@ Addon names and demo dataset supersede the original D1–D8 foundation plan.
 | Native quotation, reservation, delivery and cancellation | Done | Odoo Form workflow as salesperson/manager; native browser sale/delivery and PDF |
 | Fictional opt-in 15/10/12/3 dataset and unique credentials | Done | Seed/rerun and authenticated fixture/account checks |
 | Non-engineer demo runbook and client questions | Done | DEMO_RUNBOOK.md; CLIENT_DEMO_FEEDBACK.md |
+| Hosted demo: Render Blueprint, DB-stored attachments, pipeline-spread fixture, Photo column label | Done (simulated) | RENDER_DEPLOY.md; owner's Render deploy pending |
 
 The reviewable implementation and exact test outcomes are in SPRINT1_VALIDATION.md.
 No full product implementation, AI or Odoo core modifications. No merge/deployment authorized.

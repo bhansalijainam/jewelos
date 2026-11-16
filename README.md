@@ -1,5 +1,8 @@
 # JewelOS — first customer demo slice
 
+**Hosted client demo:** one-click Render Blueprint (`render.yaml`) — see
+[RENDER_DEPLOY.md](docs/RENDER_DEPLOY.md). Fictional data only; generated per-account passwords.
+
 Odoo Community 18 native UI for jewelry inventory, customer enquiries, CRM and sales.
 Custom addons: `jewelry_inventory` and `jewelry_enquiry_crm`. No core changes, separate
 frontend, AI inference or real customer data. Current-instance tests and rehearsal are

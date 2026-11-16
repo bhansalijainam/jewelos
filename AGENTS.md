@@ -6,6 +6,7 @@ Implement only jewelry_inventory and jewelry_enquiry_crm plus fictional demo pre
 The user also authorized a shareable fictional-demo deployment on 2026-10-16.
 Use a configured hosting target and HTTPS; no production rollout or merging is authorized.
 See docs/DEMO_DEPLOYMENT.md for current deployment status and remaining prerequisites.
+The hosted path is render.yaml + deploy/hosted_entrypoint.py (docs/RENDER_DEPLOY.md).
 
 ## Scope and constraints
 - Build on Odoo Community 18 native web UI, CRM, Sales, and Inventory.

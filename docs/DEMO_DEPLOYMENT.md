@@ -1,5 +1,9 @@
 # Shareable demo deployment
 
+Update, 2026-11-16: a one-click Render Blueprint and generic hosted launcher are ready and
+verified in a Render-like simulation; see [RENDER_DEPLOY.md](RENDER_DEPLOY.md). It is the
+recommended path for an always-on client link. The account owner must run the deploy.
+
 Status, 2026-10-16: demo verified locally; no external host or public URL provisioned.
 The user selected Codespaces + Supabase for the temporary demo. See
 [CODESPACES_SUPABASE.md](CODESPACES_SUPABASE.md) for setup, verified scope and account blockers.

@@ -36,7 +36,7 @@
         <field name="model">product.product</field>
         <field name="arch" type="xml">
             <list string="Jewelry Inventory">
-                <field name="image_128" widget="image" options="{'size': [40, 40]}"/>
+                <field name="image_128" string="Photo" widget="image" options="{'size': [40, 40]}"/>
                 <field name="name"/>
                 <field name="default_code" string="SKU"/>
                 <field name="barcode" string="Item ID" optional="hide"/>

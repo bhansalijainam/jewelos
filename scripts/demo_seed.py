@@ -143,7 +143,9 @@ def seed_demo(env, credentials, expected_database='jewelos_demo'):
             'name': f'Fictional Enquiry {index:02d} — Jewelry selection', 'type': 'opportunity',
             'partner_id': customers[(index - 1) % 10].id,
             'user_id': users[(index - 1) % 3].id, 'team_id': team.id,
-            'company_id': company.id, 'stage_id': stages[(index - 1) % 3].id,
+            # Stage cycles independently of salesperson so every pipeline shows spread.
+            'company_id': company.id, 'stage_id': stages[((index - 1) // 3) % 3].id,
+            'expected_revenue': 60000 + (index - 1) * 5000, 'priority': str((index - 1) % 3),
             'source_id': sources[(index - 1) % 3].id,
             'customer_budget': 60000 + (index - 1) * 5000,
             'next_followup_date': fields.Date.today(),

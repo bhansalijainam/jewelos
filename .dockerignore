@@ -5,3 +5,6 @@
 !config/odoo.conf
 !deploy/
 !deploy/Dockerfile
+!deploy/hosted_entrypoint.py
+!scripts/
+!scripts/demo_seed.py

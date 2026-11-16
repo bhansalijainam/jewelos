@@ -22,7 +22,7 @@
                         context="{'list_view_ref': 'jewelry_inventory.jewelry_product_list'}"
                         options="{'no_create': True}">
                         <list create="False">
-                            <field name="image_128" widget="image" options="{'size': [40, 40]}"/>
+                            <field name="image_128" string="Photo" widget="image" options="{'size': [40, 40]}"/>
                             <field name="name"/>
                             <field name="default_code" string="SKU"/>
                             <field name="metal_type"/>

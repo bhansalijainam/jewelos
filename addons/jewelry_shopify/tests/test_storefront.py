@@ -109,12 +109,20 @@ class TestShopifyStorefront(ShopifyCase):
         self.store._push_pending_bindings()
         self.assertEqual(len(self.fake.upserts[-1]['images']), 1)
 
+    def test_bulk_publish_offered_where_jewelry_is_listed(self):
+        # The Jewelry Inventory list shows variants; the action must be bound to that model
+        # or it never appears in its Actions menu (found in the demo, missed by a direct call).
+        listed_model = self.env.ref('jewelry_inventory.action_jewelry_inventory').res_model
+        for xmlid in ('action_publish_on_shopify', 'action_unpublish_from_shopify'):
+            action = self.env.ref(f'jewelry_shopify.{xmlid}')
+            self.assertEqual(action.binding_model_id.model, listed_model, xmlid)
+
     def test_bulk_publish_only_jewelry(self):
         plain = self.env['product.product'].create({'name': 'Fictional gift box', 'type': 'consu'})
-        templates = self.ring.product_tmpl_id | plain.product_tmpl_id
+        products = self.ring | plain
         action = self.env.ref('jewelry_shopify.action_publish_on_shopify')
         action.with_user(self.manager).with_context(
-            active_model='product.template', active_ids=templates.ids).run()
+            active_model='product.product', active_ids=products.ids).run()
         self.assertTrue(self.ring.product_tmpl_id.shopify_published)
         self.assertFalse(plain.product_tmpl_id.shopify_published)
         self.assertTrue(self.env['jewelry.shopify.binding'].search([('product_id', '=', self.ring.id)]))

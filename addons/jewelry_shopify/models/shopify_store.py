@@ -17,7 +17,7 @@ class ShopifyStore(models.Model):
     name = fields.Char(required=True)
     active = fields.Boolean(default=True)
     shop_domain = fields.Char(required=True, help='e.g. your-store.myshopify.com')
-    api_version = fields.Char(default=DEFAULT_API_VERSION, required=True)
+    api_version = fields.Char('API version', default=DEFAULT_API_VERSION, required=True)
     access_token = fields.Char(groups='base.group_system', copy=False)
     api_secret = fields.Char('Webhook secret', groups='base.group_system', copy=False)
     location_gid = fields.Char('Shopify location ID')

@@ -103,6 +103,11 @@ Store creation and setup for non-engineers: [SHOPIFY_STORE_SETUP.md](SHOPIFY_STO
   - an image is uploaded once, skipped on a price change and re-sent when it changes;
   - bulk publish affects jewelry only; a salesperson cannot run setup.
 - Theme: Theme Check 0 offenses (a planted error was detected); LiquidJS render reviewed.
+- Demo walkthrough (2026-11-18) found that Publish/Unpublish were missing from the Jewelry
+  Inventory Actions menu. That list shows product variants, but the actions were bound to
+  templates, and the test had called the action directly. A regression test checking the
+  binding model went RED, then the actions were rebound to variants: **45/45 GREEN**.
+  The browser now shows both actions.
 
 Not verified: any call to a real Shopify store, the GraphQL field names, webhook delivery
 from Shopify, or fulfilment on Shopify.

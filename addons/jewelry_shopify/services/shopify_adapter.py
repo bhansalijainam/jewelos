@@ -10,6 +10,7 @@ fix field names here. The rest of the addon talks to this class through plain di
     order    -> {'gid', 'name', 'email', 'customer_name', 'cancelled', 'currency',
                  'lines': [{'variant_gid', 'sku', 'title', 'quantity', 'price'}]}
 """
+import base64
 import logging
 import time
 
@@ -86,6 +87,11 @@ class ShopifyAdapter:
             'productOptions': [{'name': 'Title', 'values': [{'name': 'Default Title'}]}],
             'variants': [variant],
         }
+        if payload.get('images'):
+            # UNVERIFIED: whether omitting `files` keeps existing media must be checked live.
+            product_input['files'] = [{'originalSource': self._staged_upload(image), 'contentType': 'IMAGE',
+                                       'alt': image['alt'], 'filename': image['filename']}
+                                      for image in payload['images']]
         identifier = {'id': refs['product_gid']} if refs.get('product_gid') else {'handle': payload['handle']}
         data = self._graphql("""
             mutation JewelosProductSet($input: ProductSetInput!, $identifier: ProductSetIdentifiers) {
@@ -99,6 +105,104 @@ class ShopifyAdapter:
         node = result['product']['variants']['nodes'][0]
         return {'product_gid': result['product']['id'], 'variant_gid': node['id'],
                 'inventory_item_gid': node['inventoryItem']['id']}
+
+    def _staged_upload(self, image):
+        """Upload image bytes to Shopify's staged storage; return the resource URL for productSet."""
+        data = self._graphql("""
+            mutation JewelosStagedUpload($input: [StagedUploadInput!]!) {
+              stagedUploadsCreate(input: $input) {
+                stagedTargets { url resourceUrl parameters { name value } }
+                userErrors { field message }
+              }
+            }""", {'input': [{'resource': 'IMAGE', 'filename': image['filename'], 'mimeType': image['mime_type'],
+                              'httpMethod': 'POST', 'fileSize': str(image['size'])}]})['stagedUploadsCreate']
+        self._user_errors(data)
+        target = data['stagedTargets'][0]
+        form = {p['name']: p['value'] for p in target['parameters']}
+        try:
+            response = requests.post(target['url'], data=form, timeout=TIMEOUT, files={
+                'file': (image['filename'], base64.b64decode(image['data']), image['mime_type'])})
+        except requests.RequestException as error:
+            raise ShopifyError(f'Image upload failed: {type(error).__name__}') from None
+        if response.status_code >= 300:
+            raise ShopifyError(f'Image upload failed (HTTP {response.status_code})')
+        return target['resourceUrl']
+
+    # -- storefront setup (each method finds by handle first, so re-running is safe) ----
+    def ensure_metafield_definition(self, definition):
+        found = self._graphql("""
+            query JewelosMetafieldDefinition($ownerType: MetafieldOwnerType!, $namespace: String!, $key: String!) {
+              metafieldDefinitions(first: 1, ownerType: $ownerType, namespace: $namespace, key: $key) { nodes { id } }
+            }""", {'ownerType': definition['owner_type'], 'namespace': definition['namespace'],
+                   'key': definition['key']})['metafieldDefinitions']['nodes']
+        if found:
+            return found[0]['id']
+        data = self._graphql("""
+            mutation JewelosMetafieldDefinitionCreate($definition: MetafieldDefinitionInput!) {
+              metafieldDefinitionCreate(definition: $definition) {
+                createdDefinition { id } userErrors { field message code }
+              }
+            }""", {'definition': {
+                'name': definition['name'], 'namespace': definition['namespace'], 'key': definition['key'],
+                'type': definition['type'], 'ownerType': definition['owner_type'],
+                'access': {'storefront': 'PUBLIC_READ'},
+                'capabilities': {'smartCollectionCondition': {'enabled': definition['filterable']}}}})
+        result = data['metafieldDefinitionCreate']
+        self._user_errors(result)
+        return result['createdDefinition']['id']
+
+    def ensure_collection(self, collection):
+        found = self._graphql("""
+            query JewelosCollection($handle: String!) { collectionByHandle(handle: $handle) { id } }""",
+            {'handle': collection['handle']})['collectionByHandle']
+        if found:
+            return found['id']
+        data = self._graphql("""
+            mutation JewelosCollectionCreate($input: CollectionInput!) {
+              collectionCreate(input: $input) { collection { id } userErrors { field message } }
+            }""", {'input': {'handle': collection['handle'], 'title': collection['title'],
+                             'ruleSet': {'appliedDisjunctively': collection['disjunctive'],
+                                         'rules': collection['rules']}}})
+        result = data['collectionCreate']
+        self._user_errors(result)
+        return result['collection']['id']
+
+    def ensure_page(self, page):
+        found = self._graphql("""
+            query JewelosPage($query: String!) { pages(first: 1, query: $query) { nodes { id handle } } }""",
+            {'query': f"handle:{page['handle']}"})['pages']['nodes']
+        if found and found[0]['handle'] == page['handle']:
+            return found[0]['id']
+        data = self._graphql("""
+            mutation JewelosPageCreate($page: PageCreateInput!) {
+              pageCreate(page: $page) { page { id } userErrors { field message } }
+            }""", {'page': {'handle': page['handle'], 'title': page['title'], 'body': page['body_html'],
+                            'isPublished': True}})
+        result = data['pageCreate']
+        self._user_errors(result)
+        return result['page']['id']
+
+    def ensure_menu(self, menu, links):
+        items = [{'title': item['title'], 'type': 'COLLECTION' if item['kind'] == 'collection' else 'PAGE',
+                  'resourceId': links[(item['kind'], item['handle'])]}
+                 for item in menu['items'] if (item['kind'], item['handle']) in links]
+        found = self._graphql("""
+            query JewelosMenus { menus(first: 25) { nodes { id handle } } }""")['menus']['nodes']
+        existing = next((m['id'] for m in found if m['handle'] == menu['handle']), None)
+        if existing:
+            data = self._graphql("""
+                mutation JewelosMenuUpdate($id: ID!, $title: String!, $items: [MenuItemUpdateInput!]!) {
+                  menuUpdate(id: $id, title: $title, items: $items) { menu { id } userErrors { field message } }
+                }""", {'id': existing, 'title': menu['title'], 'items': items})
+            result = data['menuUpdate']
+        else:
+            data = self._graphql("""
+                mutation JewelosMenuCreate($title: String!, $handle: String!, $items: [MenuItemCreateInput!]!) {
+                  menuCreate(title: $title, handle: $handle, items: $items) { menu { id } userErrors { field message } }
+                }""", {'title': menu['title'], 'handle': menu['handle'], 'items': items})
+            result = data['menuCreate']
+        self._user_errors(result)
+        return result['menu']['id']
 
     def set_inventory(self, inventory_item_gid, location_gid, quantity):
         data = self._graphql("""

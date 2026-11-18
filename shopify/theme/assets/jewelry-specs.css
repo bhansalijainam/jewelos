@@ -1,0 +1,12 @@
+.jewelry-specs { margin: 2rem 0; max-width: 44rem; }
+.jewelry-specs__heading { font-size: 1.4rem; margin: 0 0 1rem; letter-spacing: .02em; }
+.jewelry-specs__list { margin: 0; display: grid; gap: 0; border-top: 1px solid rgba(var(--color-foreground, 18, 18, 18), .12); }
+.jewelry-specs__row {
+  display: grid; grid-template-columns: minmax(8rem, 1fr) 2fr; gap: 1rem;
+  padding: .75rem 0; border-bottom: 1px solid rgba(var(--color-foreground, 18, 18, 18), .12);
+}
+.jewelry-specs__row dt { margin: 0; opacity: .7; }
+.jewelry-specs__row dd { margin: 0; font-variant-numeric: tabular-nums; }
+.jewelry-specs__muted { opacity: .7; }
+.jewelry-specs__note { margin: .75rem 0 0; font-size: .85em; opacity: .7; }
+@media (max-width: 480px) { .jewelry-specs__row { grid-template-columns: 1fr; gap: .25rem; } }

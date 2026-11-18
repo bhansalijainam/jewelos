@@ -28,6 +28,51 @@ class ShopifyStore(models.Model):
     company_id = fields.Many2one('res.company', default=lambda self: self.env.company, required=True)
     last_order_poll = fields.Datetime(readonly=True)
     binding_ids = fields.One2many('jewelry.shopify.binding', 'store_id')
+    setup_item_ids = fields.One2many('jewelry.shopify.setup.item', 'store_id')
+
+    def action_setup_storefront(self):
+        self.ensure_one()
+        self.check_access('write')
+        self._shopify_setup_storefront()
+        failed = self.setup_item_ids.filtered(lambda item: item.state == 'error')
+        return {'type': 'ir.actions.client', 'tag': 'display_notification', 'params': {
+            'type': 'warning' if failed else 'success',
+            'title': _('Storefront set up') if not failed else _('Storefront set up with %s problem(s)', len(failed)),
+            'message': _('Run it again to retry; finished items are skipped.') if failed
+                       else _('Metafields, collections, pages and the main menu are in place.'),
+            'next': {'type': 'ir.actions.act_window_close'}}}
+
+    def _shopify_setup_step(self, adapter_call, kind, handle, definition):
+        """Run one idempotent setup step; skip it if already done, record errors and go on."""
+        Item = self.env['jewelry.shopify.setup.item']
+        item = Item.search([('store_id', '=', self.id), ('kind', '=', kind), ('handle', '=', handle)], limit=1)
+        if item.state == 'done':
+            return item.shopify_gid
+        try:
+            gid = adapter_call(definition)
+            values = {'state': 'done', 'shopify_gid': gid, 'last_error': False}
+        except Exception as error:  # recorded on the item; the remaining steps still run
+            gid, values = None, {'state': 'error', 'last_error': str(error)[:1000]}
+        if item:
+            item.write(values)
+        else:
+            Item.create(dict(values, store_id=self.id, kind=kind, handle=handle))
+        return gid
+
+    def _shopify_setup_storefront(self):
+        self.ensure_one()
+        adapter = self._get_adapter()
+        definitions = self.env['jewelry.shopify.storefront']._definitions()
+        for definition in definitions['metafields']:
+            self._shopify_setup_step(adapter.ensure_metafield_definition, 'metafield', definition['key'], definition)
+        links = {}
+        for kind, call in (('collection', adapter.ensure_collection), ('page', adapter.ensure_page)):
+            for definition in definitions[kind + 's']:
+                gid = self._shopify_setup_step(call, kind, definition['handle'], definition)
+                if gid:
+                    links[(kind, definition['handle'])] = gid
+        menu = definitions['menu']
+        self._shopify_setup_step(lambda m: adapter.ensure_menu(m, links), 'menu', menu['handle'], menu)
 
     _sql_constraints = [('shop_domain_unique', 'unique(shop_domain)', 'This Shopify store is already configured.')]
 

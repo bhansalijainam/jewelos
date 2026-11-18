@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Bulk publish/unpublish from the Jewelry Inventory list (Actions menu). -->
+    <record id="action_publish_on_shopify" model="ir.actions.server">
+        <field name="name">Publish on Shopify</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="groups_id" eval="[(4, ref('stock.group_stock_manager'))]"/>
+        <field name="state">code</field>
+        <field name="code">records.filtered('jewelry_category').write({'shopify_published': True})</field>
+    </record>
+    <record id="action_unpublish_from_shopify" model="ir.actions.server">
+        <field name="name">Unpublish from Shopify</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="groups_id" eval="[(4, ref('stock.group_stock_manager'))]"/>
+        <field name="state">code</field>
+        <field name="code">records.filtered('shopify_published').write({'shopify_published': False})</field>
+    </record>
+</odoo>

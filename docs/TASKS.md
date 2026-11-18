@@ -20,6 +20,15 @@ See [CRM_GAP_ANALYSIS.md](CRM_GAP_ANALYSIS.md) for native CRM capabilities alrea
 available versus missing configuration/integration. Prioritize native follow-up
 activities, useful tags/lost reasons and reporting before expanding infrastructure.
 
+## Phase 1: Shopify sync (docs/SHOPIFY.md)
+| Task | State | Verification |
+|---|---|---|
+| jewelry_shopify Odoo side: store, listings, free-stock triggers, order import, webhook HMAC, fulfilment queue, cron | Done | 18 Odoo tests RED→GREEN; Render-like upgrade simulation |
+| Launcher/Render Shopify env vars | Done | 4 unit tests; simulation created store from env |
+| Verify adapter GraphQL against a dev store; fix field names | Blocked: needs dev store + token | SHOPIFY.md "Verify the adapter" |
+| Image upload (staged uploads) | To do | After adapter verification |
+| Live publish / order / fulfil / cancel test; Render webhook delivery | To do | SHOPIFY.md live checks |
+
 ## Recommended Sprint 2, after client feedback
 | Priority | Small task | Independently testable outcome |
 |---|---|---|

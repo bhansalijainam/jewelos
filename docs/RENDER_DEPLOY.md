@@ -31,6 +31,9 @@ database listing are disabled. Default `admin/admin` never works on the hosted i
    using the values under service → Environment. Share passwords through a secure channel.
 5. Run the client walkthrough in [DEMO_RUNBOOK.md](DEMO_RUNBOOK.md).
 
+Optional Shopify connection: set `SHOPIFY_SHOP`, `SHOPIFY_ACCESS_TOKEN`, `SHOPIFY_API_SECRET`
+(and `SHOPIFY_LOCATION_ID`) in Environment; see [SHOPIFY.md](SHOPIFY.md).
+
 To rotate a password, edit its env var and redeploy: the launcher re-applies all five on
 each boot. To use a custom domain, add it in Render and set `PUBLIC_URL=https://…`.
 To stop sharing, suspend the web service; delete both resources when finished.

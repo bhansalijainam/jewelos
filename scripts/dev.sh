@@ -20,7 +20,7 @@ PY
     docker compose up -d --wait db
     docker compose stop odoo
     docker compose run --rm --no-deps odoo odoo \
-      -d jewelos_demo --init crm,sale_management,sale_crm,sale_stock,stock,jewelry_inventory,jewelry_enquiry_crm \
+      -d jewelos_demo --init crm,sale_management,sale_crm,sale_stock,stock,jewelry_inventory,jewelry_enquiry_crm,jewelry_shopify \
       --without-demo=all --stop-after-init --no-http
     ;;
   up) docker compose up -d --wait --wait-timeout 300 ;;

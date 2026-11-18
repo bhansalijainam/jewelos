@@ -95,5 +95,35 @@ class TestHostedConfiguration(unittest.TestCase):
         self.assertNotIn('s3cret-db', ' '.join(module.server_command('/tmp/x.conf', {})))
 
 
+    def test_shopify_settings_optional(self):
+        self.assertIsNone(self.load().shopify_settings(self.env()))
+
+    def test_shopify_settings_parsed(self):
+        settings = self.load().shopify_settings(self.env(
+            SHOPIFY_SHOP='Jewelos-Dev.myshopify.com', SHOPIFY_ACCESS_TOKEN='test-token-value',
+            SHOPIFY_API_SECRET='test-secret-value', SHOPIFY_LOCATION_ID='gid://shopify/Location/9'))
+        self.assertEqual(settings['shop_domain'], 'jewelos-dev.myshopify.com')
+        self.assertEqual(settings['location_gid'], 'gid://shopify/Location/9')
+
+    def test_shopify_partial_or_bad_settings_rejected_without_echo(self):
+        module = self.load()
+        with self.assertRaises(ValueError):
+            module.shopify_settings(self.env(SHOPIFY_SHOP='jewelos-dev.myshopify.com'))
+        with self.assertRaises(ValueError) as error:
+            module.shopify_settings(self.env(SHOPIFY_SHOP='https://evil.example.com',
+                SHOPIFY_ACCESS_TOKEN='leak-me-not', SHOPIFY_API_SECRET='x' * 12))
+        self.assertNotIn('leak-me-not', str(error.exception))
+
+    def test_bootstrap_installs_new_addons_and_configures_store(self):
+        module = self.load()
+        settings = {'shop_domain': 'jewelos-dev.myshopify.com', 'access_token': 't0ken-value',
+                    'api_secret': 's3cret-value', 'location_gid': ''}
+        self.assertIn('jewelry_shopify', module.ADDONS)
+        script = module.bootstrap_script(module.demo_credentials(self.env()), 'jewelos_demo', None,
+                                         seed=False, shopify=settings)
+        self.assertIn("'jewelry.shopify.store'", script)
+        self.assertIn('jewelos-dev.myshopify.com', script)
+
+
 if __name__ == '__main__':
     unittest.main()

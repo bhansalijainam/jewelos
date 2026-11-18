@@ -2,9 +2,10 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 # Isolated test DB; never install tests into the client rehearsal database.
+# HTTP stays on (container-internal port 8070) so HttpCase webhook tests run.
 database=jewelos_test_sprint1
+addons=jewelry_inventory,jewelry_enquiry_crm,jewelry_shopify
 docker compose exec -T odoo /entrypoint.sh odoo \
-  -d "$database" --init jewelry_inventory,jewelry_enquiry_crm \
-  --update jewelry_inventory,jewelry_enquiry_crm \
-  --test-enable --test-tags /jewelry_inventory,/jewelry_enquiry_crm \
-  --http-port=8070 --stop-after-init --without-demo=all --no-http --max-cron-threads=0
+  -d "$database" --init "$addons" --update "$addons" \
+  --test-enable --test-tags /jewelry_inventory,/jewelry_enquiry_crm,/jewelry_shopify \
+  --db-filter="^${database}\$" --http-port=8070 --stop-after-init --without-demo=all --max-cron-threads=0

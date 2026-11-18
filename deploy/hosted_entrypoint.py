@@ -17,7 +17,7 @@ import sys
 import time
 from urllib.parse import unquote, urlsplit
 
-ADDONS = 'jewelry_inventory,jewelry_enquiry_crm'
+ADDONS = 'jewelry_inventory,jewelry_enquiry_crm,jewelry_shopify'
 SEED = Path('/opt/jewelos/demo_seed.py')
 RUNTIME = Path(os.environ.get('JEWELOS_RUNTIME', '/tmp/jewelos'))
 ACCOUNTS = {
@@ -28,6 +28,7 @@ ACCOUNTS = {
     'demo.sales3@example.com': 'DEMO_SALES3_PASSWORD',
 }
 SAFE_SSLMODES = {'prefer', 'require', 'verify-ca', 'verify-full'}
+SHOPIFY_DOMAIN = re.compile(r'^[a-z0-9][a-z0-9-]*\.myshopify\.com$')
 
 
 def log(message):
@@ -64,6 +65,21 @@ def demo_credentials(env):
     if len(set(credentials.values())) != len(credentials):
         raise ValueError('Each demo account needs its own unique password')
     return credentials
+
+
+def shopify_settings(env):
+    """Optional Shopify connection from platform secrets; all-or-nothing."""
+    names = ('SHOPIFY_SHOP', 'SHOPIFY_ACCESS_TOKEN', 'SHOPIFY_API_SECRET')
+    present = [name for name in names if env.get(name)]
+    if not present:
+        return None
+    if len(present) != len(names):
+        raise ValueError('Set all of SHOPIFY_SHOP, SHOPIFY_ACCESS_TOKEN and SHOPIFY_API_SECRET, or none')
+    domain = env['SHOPIFY_SHOP'].strip().lower()
+    if not SHOPIFY_DOMAIN.match(domain):
+        raise ValueError('SHOPIFY_SHOP must be only the store domain, like your-store.myshopify.com')
+    return {'shop_domain': domain, 'access_token': env['SHOPIFY_ACCESS_TOKEN'],
+            'api_secret': env['SHOPIFY_API_SECRET'], 'location_gid': env.get('SHOPIFY_LOCATION_ID', '')}
 
 
 def public_url(env):
@@ -131,7 +147,7 @@ def wait_for_database(db, attempts=60):
     raise AssertionError('unreachable')
 
 
-def bootstrap_script(credentials, dbname, url, seed):
+def bootstrap_script(credentials, dbname, url, seed, shopify=None):
     code = ["ICP = env['ir.config_parameter'].sudo()",
             # Product images and other attachments live in PostgreSQL: no disk needed.
             "ICP.set_param('ir_attachment.location', 'db')",
@@ -151,6 +167,14 @@ def bootstrap_script(credentials, dbname, url, seed):
     if url:
         code.append("ICP.set_param('web.base.url', " + repr(url) + ")")
         code.append("ICP.set_param('web.base.url.freeze', 'True')")
+    if shopify:
+        # Platform secrets stay authoritative for the Shopify connection, like passwords.
+        values = {k: v for k, v in shopify.items() if v}
+        code.append("Store = env['jewelry.shopify.store'].sudo()")
+        code.append("store = Store.with_context(active_test=False).search([('shop_domain', '=', "
+                    + repr(shopify['shop_domain']) + ")], limit=1)")
+        code.append("values = " + repr(values))
+        code.append("store.write(values) if store else Store.create(dict(values, name='Shopify'))")
     code.append("env.cr.commit()")
     code.append("print('[jewelos] demo accounts secured')")
     return '\n'.join(code) + '\n'
@@ -162,6 +186,7 @@ def main():
         db = database_config(env)
         credentials = demo_credentials(env)
         url = public_url(env)
+        shopify = shopify_settings(env)
     except ValueError as error:
         log('configuration error: ' + str(error))
         return 2
@@ -172,13 +197,13 @@ def main():
     try:
         initialized, seeded = wait_for_database(db)
         if initialized:
-            log('existing database: updating custom addons')
-            odoo(config_path, '-d', db['dbname'], '-u', ADDONS, '--stop-after-init')
+            log('existing database: installing new and updating custom addons')
+            odoo(config_path, '-d', db['dbname'], '-i', ADDONS, '-u', ADDONS, '--stop-after-init')
         else:
             log('empty database: installing Odoo apps and JewelOS addons (first boot takes a few minutes)')
             odoo(config_path, '-d', db['dbname'], '-i', ADDONS, '--stop-after-init')
         odoo(config_path, 'shell', '-d', db['dbname'],
-             stdin=bootstrap_script(credentials, db['dbname'], url, seed=not seeded))
+             stdin=bootstrap_script(credentials, db['dbname'], url, seed=not seeded, shopify=shopify))
     except (RuntimeError, subprocess.CalledProcessError) as error:
         log('startup failed: ' + (str(error) if isinstance(error, RuntimeError) else 'Odoo command exited non-zero'))
         return 1

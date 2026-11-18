@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import fields, models
 
 SYNC_FIELDS = {
     'name', 'list_price', 'barcode', 'default_code', 'active', 'description_sale', 'image_1920',

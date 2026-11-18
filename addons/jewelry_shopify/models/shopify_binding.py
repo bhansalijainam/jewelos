@@ -1,8 +1,11 @@
+import base64
 import hashlib
 import json
+import mimetypes
 import re
 
 from odoo import api, fields, models
+from odoo.tools.mimetypes import guess_mimetype
 
 JEWELRY_FIELDS = ('jewelry_category', 'metal_type', 'purity', 'gemstone_type')
 
@@ -20,6 +23,7 @@ class ShopifyBinding(models.Model):
     variant_gid = fields.Char(readonly=True, index=True)
     inventory_item_gid = fields.Char(readonly=True)
     last_payload_hash = fields.Char(readonly=True)
+    last_image_hash = fields.Char(readonly=True)
     last_sync = fields.Datetime(readonly=True)
     last_error = fields.Text(readonly=True)
 
@@ -57,7 +61,19 @@ class ShopifyBinding(models.Model):
             ('certificate_number', 'single_line_text_field', template.certificate_number or ''),
             ('certificate_authority', 'single_line_text_field', template.certificate_authority or ''),
         ) if value]
+        handle = 'jewelos-' + re.sub(r'[^a-z0-9]+', '-', identifier.lower()).strip('-')
+        sources = [template.image_1920] + ([image.image_1920 for image in template.product_template_image_ids]
+                                           if 'product_template_image_ids' in template._fields else [])
+        images = []
+        for index, data in enumerate(filter(None, sources), 1):
+            raw = base64.b64decode(data)
+            mime = guess_mimetype(raw)
+            images.append({'filename': f'{handle}-{index}{mimetypes.guess_extension(mime) or ""}', 'mime_type': mime,
+                           'sha256': hashlib.sha256(raw).hexdigest(), 'size': len(raw),
+                           'data': data.decode() if isinstance(data, bytes) else data,
+                           'alt': product.name})
         return {
+            'images': images,
             'handle': 'jewelos-' + re.sub(r'[^a-z0-9]+', '-', identifier.lower()).strip('-'),
             'title': product.name,
             'description_html': (f'<p>{template.description_sale}</p>' if template.description_sale else '')
@@ -78,7 +94,11 @@ class ShopifyBinding(models.Model):
         self.ensure_one()
         try:
             payload = self._shopify_payload()
-            digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+            image_digest = hashlib.sha256(''.join(i['sha256'] for i in payload['images']).encode()).hexdigest()
+            # Hash image checksums, not image bytes; send images only when they changed.
+            digest = hashlib.sha256(json.dumps(dict(payload, images=image_digest), sort_keys=True).encode()).hexdigest()
+            if image_digest == self.last_image_hash:
+                payload = dict(payload, images=None)
             if digest == self.last_payload_hash and self.state != 'error':
                 self.write({'state': 'synced'})
                 return
@@ -91,7 +111,7 @@ class ShopifyBinding(models.Model):
                     'inventory_item_gid': self.inventory_item_gid})
                 self.write(refs)
                 adapter.set_inventory(refs['inventory_item_gid'], self.store_id.location_gid, payload['quantity'])
-            self.write({'state': 'synced', 'last_payload_hash': digest,
+            self.write({'state': 'synced', 'last_payload_hash': digest, 'last_image_hash': image_digest,
                         'last_sync': fields.Datetime.now(), 'last_error': False})
         except Exception as error:  # noqa: BLE001 - recorded on the binding for the operator
             self.write({'state': 'error', 'last_error': str(error)[:1000]})

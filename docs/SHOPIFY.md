@@ -64,7 +64,10 @@ connected:
 2. Fix names in that one file. The rest of the addon uses plain dicts and needs no change.
 3. Run the live checks below and record the results here.
 
-Image upload to Shopify (staged uploads) is not built yet. It is the next adapter task.
+Also check `stagedUploadsCreate`, `metafieldDefinitionCreate` (the `access`/`capabilities`
+fields), `collectionByHandle`/`collectionCreate` (`ruleSet`), `pages`/`pageCreate`, and
+`menus`/`menuCreate`/`menuUpdate`. These were added for the storefront (2026-11-18).
+Store creation and setup for non-engineers: [SHOPIFY_STORE_SETUP.md](SHOPIFY_STORE_SETUP.md).
 
 ## Evidence
 - `scripts/dev.sh test`:
@@ -89,6 +92,17 @@ Image upload to Shopify (staged uploads) is not built yet. It is the next adapte
   - In the browser, ticking Publish showed "Pending" with 0 page errors. No Shopify call was
     made because the location ID was unset.
 - Local demo database: addon installed; `demo-check` passed.
+
+- Storefront step (2026-11-18): 8 new Odoo tests went RED (5 failed, 2 errors against a
+  skeleton; the page test passed trivially there with no pages), then **44/44 GREEN**.
+  They cover:
+  - setup creates every item once and a re-run makes no calls;
+  - one failing collection doesn't stop the rest and is retried alone;
+  - the menu gets the created IDs; pages are fictional; definitions cover every payload
+    metafield;
+  - an image is uploaded once, skipped on a price change and re-sent when it changes;
+  - bulk publish affects jewelry only; a salesperson cannot run setup.
+- Theme: Theme Check 0 offenses (a planted error was detected); LiquidJS render reviewed.
 
 Not verified: any call to a real Shopify store, the GraphQL field names, webhook delivery
 from Shopify, or fulfilment on Shopify.

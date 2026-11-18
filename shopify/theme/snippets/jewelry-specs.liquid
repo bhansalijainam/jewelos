@@ -1,0 +1,63 @@
+{%- comment -%}
+  JewelOS jewelry specification table.
+  Reads the `jewelry.*` product metafields that JewelOS (Odoo) publishes.
+  Renders nothing for products without jewelry metafields.
+
+  Accepts:
+  - product: {Object} the product (required)
+  - heading: {String} optional heading text
+  - show_certificate: {Boolean} show certificate rows (default true)
+
+  Usage:
+  {% render 'jewelry-specs', product: product, heading: 'Piece details' %}
+{%- endcomment -%}
+{%- liquid
+  assign j = product.metafields.jewelry
+  assign show_cert = true
+  if show_certificate == false
+    assign show_cert = false
+  endif
+-%}
+{%- if j.category != blank or j.metal != blank -%}
+  <div class="jewelry-specs">
+    {%- if heading != blank -%}
+      <h2 class="jewelry-specs__heading">{{ heading | escape }}</h2>
+    {%- endif -%}
+    <dl class="jewelry-specs__list">
+      {%- if j.category != blank -%}
+        <div class="jewelry-specs__row"><dt>Category</dt><dd>{{ j.category.value | escape }}</dd></div>
+      {%- endif -%}
+      {%- if j.metal != blank -%}
+        <div class="jewelry-specs__row">
+          <dt>Metal</dt>
+          <dd>{{ j.metal.value | escape }}{% if j.purity != blank %} · {{ j.purity.value | escape }}{% endif %}</dd>
+        </div>
+      {%- endif -%}
+      {%- if j.gross_weight_g != blank -%}
+        <div class="jewelry-specs__row"><dt>Gross weight</dt><dd>{{ j.gross_weight_g.value | round: 3 }} g</dd></div>
+      {%- endif -%}
+      {%- if j.net_metal_weight_g != blank -%}
+        <div class="jewelry-specs__row"><dt>Net metal weight</dt><dd>{{ j.net_metal_weight_g.value | round: 3 }} g</dd></div>
+      {%- endif -%}
+      {%- if j.gemstone != blank and j.gemstone.value != 'None' -%}
+        <div class="jewelry-specs__row">
+          <dt>Gemstone</dt>
+          <dd>
+            {{- j.gemstone.value | escape -}}
+            {%- if j.gemstone_weight_ct != blank and j.gemstone_weight_ct.value > 0 %} · {{ j.gemstone_weight_ct.value | round: 2 }} ct{% endif -%}
+          </dd>
+        </div>
+      {%- endif -%}
+      {%- if show_cert and j.certificate_number != blank -%}
+        <div class="jewelry-specs__row">
+          <dt>Certificate</dt>
+          <dd>
+            {{- j.certificate_number.value | escape -}}
+            {%- if j.certificate_authority != blank %}<span class="jewelry-specs__muted"> · {{ j.certificate_authority.value | escape }}</span>{% endif -%}
+          </dd>
+        </div>
+      {%- endif -%}
+    </dl>
+    <p class="jewelry-specs__note">Gross weight includes stones; net metal weight is the metal alone.</p>
+  </div>
+{%- endif -%}

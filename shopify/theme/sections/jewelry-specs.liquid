@@ -1,0 +1,33 @@
+{{ 'jewelry-specs.css' | asset_url | stylesheet_tag }}
+
+<div class="page-width jewelry-specs-section">
+  {% render 'jewelry-specs',
+    product: product,
+    heading: section.settings.heading,
+    show_certificate: section.settings.show_certificate
+  %}
+</div>
+
+{% schema %}
+{
+  "name": "Jewelry details",
+  "tag": "section",
+  "class": "section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Piece details"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_certificate",
+      "label": "Show certificate",
+      "default": true
+    }
+  ],
+  "presets": [{ "name": "Jewelry details" }]
+}
+{% endschema %}

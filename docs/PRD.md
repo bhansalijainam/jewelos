@@ -7,11 +7,14 @@ customer portal, on Odoo 18 Community. Feature availability: ODOO_FEATURE_MAP.md
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Shopify listing sync: publish pieces, free-stock sync, order import, fulfilment | In progress |
-| 2 | Gold-rate pricing: metal rate × net weight + making charge + stones + GST | Planned |
-| 3 | Supply chain: purchasing, karigar job work by weight/wastage, in-house workshop | Planned |
-| 4 | Portals: Odoo web shop, B2B dealer portal, customer portal | Planned |
-| 5 | Showroom POS, GST invoicing, old-gold exchange | Planned |
+| 1 | Shopify: sync (publish, free stock, orders, fulfilment) and storefront (spec page, collections, pages, menu, images) | Built offline; live store pending |
+| 2 | Showroom POS + GST: tag scan, GST invoices, UPI/card terminals, old-gold exchange, HUID | Next (user priority 2026-11-18) |
+| 3 | B2B dealer portal: dealer login, pricelists, orders, invoices | Next (user priority 2026-11-18) |
+| 4 | Gold-rate pricing: metal rate × net weight + making charge + stones + GST | Later |
+| 5 | Supply chain: purchasing, karigar job work by weight/wastage, in-house workshop | Later |
+| 6 | Customer: repairs/resizing, loyalty/gift cards, customer portal, Odoo web shop | Later |
+
+Native Community modules behind each phase: ODOO_FEATURE_MAP.md.
 
 Phase 1 acceptance: a published jewelry piece appears on Shopify with images, specs and
 price; its Shopify stock equals Odoo free quantity; a Shopify order becomes a confirmed

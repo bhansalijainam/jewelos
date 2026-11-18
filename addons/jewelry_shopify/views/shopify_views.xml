@@ -7,6 +7,8 @@
             <form string="Shopify store">
                 <header>
                     <button name="action_test_connection" type="object" string="Test connection" class="btn-primary"/>
+                    <button name="action_setup_storefront" type="object" string="Set up storefront"
+                            help="Create jewelry metafields, collections, pages and the main menu on Shopify. Safe to run again."/>
                 </header>
                 <sheet>
                     <div class="oe_title"><h1><field name="name" placeholder="e.g. Main Shopify store"/></h1></div>
@@ -28,6 +30,17 @@
                         </group>
                     </group>
                     <notebook>
+                        <page string="Storefront setup" name="storefront">
+                            <field name="setup_item_ids" readonly="1">
+                                <list>
+                                    <field name="kind"/>
+                                    <field name="handle"/>
+                                    <field name="state" widget="badge" decoration-success="state == 'done'"
+                                           decoration-danger="state == 'error'"/>
+                                    <field name="last_error"/>
+                                </list>
+                            </field>
+                        </page>
                         <page string="Listings" name="listings">
                             <field name="binding_ids" readonly="1">
                                 <list>

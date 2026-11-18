@@ -26,7 +26,11 @@ activities, useful tags/lost reasons and reporting before expanding infrastructu
 | jewelry_shopify Odoo side: store, listings, free-stock triggers, order import, webhook HMAC, fulfilment queue, cron | Done | 18 Odoo tests RED→GREEN; Render-like upgrade simulation |
 | Launcher/Render Shopify env vars | Done | 4 unit tests; simulation created store from env |
 | Verify adapter GraphQL against a dev store; fix field names | Blocked: needs dev store + token | SHOPIFY.md "Verify the adapter" |
-| Image upload (staged uploads) | To do | After adapter verification |
+| Image upload (staged uploads), sent only when the image changes | Done (adapter unverified) | Odoo test: upload once, skip on price change, resend on new image |
+| Storefront setup: metafield definitions, 8 collections, 5 fictional pages, main menu; idempotent with per-item errors | Done (adapter unverified) | 8 Odoo tests; SHOPIFY_STORE_SETUP.md |
+| Bulk Publish/Unpublish on Shopify actions | Done | Odoo test as stock manager |
+| Theme "Jewelry details" section/snippet (shopify/theme) | Done | Theme Check 0 offenses; LiquidJS render |
+| Create dev store and app (owner) | Waiting on owner | SHOPIFY_STORE_SETUP.md steps 1-2 |
 | Live publish / order / fulfil / cancel test; Render webhook delivery | To do | SHOPIFY.md live checks |
 
 ## Recommended Sprint 2, after client feedback

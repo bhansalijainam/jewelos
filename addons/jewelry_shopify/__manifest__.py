@@ -7,6 +7,7 @@
     'data': [
         'security/ir.model.access.csv',
         'data/ir_cron.xml',
+        'data/server_actions.xml',
         'views/shopify_views.xml',
     ],
     'application': False,

@@ -2,3 +2,4 @@ id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_shopify_store_system,shopify store system,model_jewelry_shopify_store,base.group_system,1,1,1,1
 access_shopify_binding_system,shopify binding system,model_jewelry_shopify_binding,base.group_system,1,1,1,1
 access_shopify_binding_stock_manager,shopify binding stock manager,model_jewelry_shopify_binding,stock.group_stock_manager,1,0,0,0
+access_shopify_setup_item_system,shopify setup item system,model_jewelry_shopify_setup_item,base.group_system,1,1,1,1

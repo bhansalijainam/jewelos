@@ -41,6 +41,10 @@ Use `$jewelos-planning`, `$python-patterns`, `$jewelos-tdd`, `$python-testing`,
 Odoo conventions override generic pytest/framework examples: use Odoo
 `TransactionCase`, `Form`, and `HttpCase` with Odoo's own test runner for addons.
 Do not install upstream ECC wholesale or enable hooks, MCP servers, or extra agents.
+Also vendored (user request 2026-11-18): `karpathy-guidelines` from multica-ai/andrej-karpathy-skills
+(think before coding, simplicity, surgical changes, verifiable goals), unmodified, pinned in
+`.agents/skills/karpathy-source.json` and linked into `.claude/skills/` for Claude Code.
+AGENTS.md and the jewelos-* skills take precedence where they are more specific.
 
 ## Development and evidence
 Use `scripts/dev.sh setup`, `init`, `up`, `demo-data` (opt-in), and `demo-check`;

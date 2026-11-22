@@ -17,13 +17,15 @@ for name in expected:
     assert text.startswith('---\n') and f'\nname: {name}\n' in text, name
 assert (source / 'ECC-LICENSE').is_file()
 print('PASS: 6 skill files, frontmatter, original ECC hashes and MIT license')
-karpathy = json.loads((source / 'karpathy-source.json').read_text())
-for path, digest in karpathy['unmodified'].items():
-    local = source / Path(path).relative_to('skills')
-    assert hashlib.sha256(local.read_bytes()).hexdigest() == digest, local
-claude_link = root / '.claude/skills/karpathy-guidelines/SKILL.md'
-assert claude_link.read_bytes() == (source / 'karpathy-guidelines/SKILL.md').read_bytes(), claude_link
-print('PASS: karpathy-guidelines matches upstream hash and is visible to Claude Code')
+for vendored in ('karpathy-source.json', 'caveman-source.json'):
+    pinned = json.loads((source / vendored).read_text())
+    for path, digest in pinned['unmodified'].items():
+        local = source / Path(path).relative_to('skills')
+        assert hashlib.sha256(local.read_bytes()).hexdigest() == digest, local
+        claude_link = root / '.claude/skills' / local.parent.name / 'SKILL.md'
+        assert claude_link.read_bytes() == local.read_bytes(), claude_link
+    print(f"PASS: {len(pinned['unmodified'])} skill(s) from {vendored} match upstream hashes and are visible to Claude Code")
+assert (source / 'caveman-licenses/LICENSE').is_file() and (source / 'caveman-licenses/NOTICE').is_file()
 if '--native' in sys.argv:
     requests = [
         {'id': 1, 'method': 'initialize', 'params': {'clientInfo': {'name': 'jewelos-skill-check', 'version': '1.0'}}},

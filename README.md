@@ -1,5 +1,8 @@
 # JewelOS — first customer demo slice
 
+**Launch:** marketing site in `website/` (Vercel) and go-live steps in
+[LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md) with `scripts/launch_check.py`.
+
 **Hosted client demo:** one-click Render Blueprint (`render.yaml`) — see
 [RENDER_DEPLOY.md](docs/RENDER_DEPLOY.md). Fictional data only; generated per-account passwords.
 

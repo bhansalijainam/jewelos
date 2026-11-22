@@ -44,7 +44,12 @@ Do not install upstream ECC wholesale or enable hooks, MCP servers, or extra age
 Also vendored (user request 2026-11-18): `karpathy-guidelines` from multica-ai/andrej-karpathy-skills
 (think before coding, simplicity, surgical changes, verifiable goals), unmodified, pinned in
 `.agents/skills/karpathy-source.json` and linked into `.claude/skills/` for Claude Code.
-AGENTS.md and the jewelos-* skills take precedence where they are more specific.
+Also vendored (user request 2026-11-22): 12 self-contained skills from juliusbrussee/caveman
+(caveman/ultracave/megacave terse-voice modes, caveman-commit, caveman-review, caveman-explore,
+investigate-first, lean-build, migration, safe-refactor, surgical-patch, verify-and-stop), pinned in
+`.agents/skills/caveman-source.json` (Apache-2.0). Its hooks, MCP server, agents and CLI-dependent
+skills are not installed. Caveman voice applies only when the user invokes it, and never to code,
+docs, commits or PRs. AGENTS.md and the jewelos-* skills take precedence where they are more specific.
 
 ## Development and evidence
 Use `scripts/dev.sh setup`, `init`, `up`, `demo-data` (opt-in), and `demo-check`;

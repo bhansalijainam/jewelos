@@ -43,7 +43,7 @@ One small PR each, test-first. Blocked items wait on the client decisions listed
 | Payment methods (cash, UPI, card terminal) | Blocked: terminal provider | Split-payment session close test |
 | Manager-approved discount limit | Blocked: discount limits | Over-limit blocked without PIN, allowed with it |
 | jewelry_repair: ticket (problem, photos, weight in, estimate, promised date), karigar, statuses Received → At karigar → Ready → Delivered, weight check (tolerance setting, default any difference; manager note to accept), invoice from the repair, delivery needs invoice or manager override, printed ticket, Sales → Repairs menu for counter staff | Done (`jewelry_repair`) | 9 Odoo tests as salesperson/manager (RED 6 errors: no repair access for counter staff; then menu and End Repair bypass each RED → GREEN); browser: list, status bar, buttons, ticket PDF |
-| End-of-day report by salesperson and category | To do | Session totals match day's sales |
+| End-of-day report by salesperson and category | Done (`jewelry_pos`, Point of Sale → Reporting → Daily sales) | 2 Odoo tests (RED: action/menu missing → GREEN): totals equal the session's paid orders; menu for POS managers only; browser loads with Today filter |
 
 ## Recommended Sprint 2, after client feedback
 | Priority | Small task | Independently testable outcome |

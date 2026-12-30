@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- End of day: today's counter sales by salesperson and category, on the native POS
+         order report. Session close and the cash count stay native. -->
+    <record id="daily_sales_search" model="ir.ui.view">
+        <field name="name">report.pos.order.daily.sales.search</field>
+        <field name="model">report.pos.order</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search string="Daily sales">
+                <filter name="today" string="Today"
+                        domain="[('date', '&gt;=', context_today().strftime('%Y-%m-%d 00:00:00')),
+                                 ('date', '&lt;=', context_today().strftime('%Y-%m-%d 23:59:59'))]"/>
+                <filter name="this_week" string="Last 7 days"
+                        domain="[('date', '&gt;=', (context_today() - relativedelta(days=6)).strftime('%Y-%m-%d 00:00:00'))]"/>
+                <field name="user_id"/>
+                <field name="product_categ_id"/>
+                <field name="config_id"/>
+                <group>
+                    <filter name="by_user" string="Salesperson" context="{'group_by': 'user_id'}"/>
+                    <filter name="by_categ" string="Category" context="{'group_by': 'product_categ_id'}"/>
+                    <filter name="by_day" string="Day" context="{'group_by': 'date:day'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_daily_sales" model="ir.actions.act_window">
+        <field name="name">Daily sales</field>
+        <field name="res_model">report.pos.order</field>
+        <field name="view_mode">pivot,graph</field>
+        <field name="search_view_id" ref="daily_sales_search"/>
+        <field name="context">{
+            'search_default_today': 1,
+            'pivot_row_groupby': ['user_id', 'product_categ_id'],
+            'pivot_column_groupby': ['date:day'],
+            'pivot_measures': ['product_qty', 'price_total'],
+            'graph_groupbys': ['user_id'],
+            'graph_measure': 'price_total',
+        }</field>
+    </record>
+
+    <menuitem id="menu_daily_sales" name="Daily sales" parent="point_of_sale.menu_point_rep"
+              action="action_daily_sales" sequence="1" groups="point_of_sale.group_pos_manager"/>
+</odoo>

@@ -62,3 +62,23 @@ class TestJewelryCounter(TestPoSCommon):
         self.assertEqual(self.env['pos.order'].search_count([('session_id', '=', self.pos_session.id)]), 1)
         with self.assertRaises(AccessError):
             self.ring.product_tmpl_id.with_user(self.cashier).write({'purity': '22k'})
+
+    def test_daily_sales_report_matches_paid_orders(self):
+        orders = [self.create_ui_order_data([(self.ring, 1)]), self.create_ui_order_data([(self.box, 2)])]
+        self.env['pos.order'].sync_from_ui(orders)
+        paid = self.env['pos.order'].search([('session_id', '=', self.pos_session.id)])
+        action = self.env.ref('jewelry_pos.action_daily_sales')
+        self.assertEqual(action.res_model, 'report.pos.order')
+        rows = self.env['report.pos.order'].read_group(
+            [('session_id', '=', self.pos_session.id)], ['price_total:sum'], [])
+        self.assertAlmostEqual(rows[0]['price_total'], sum(paid.mapped('amount_total')), places=2)
+
+    def test_daily_sales_menu_for_managers_only(self):
+        menu = self.env.ref('jewelry_pos.menu_daily_sales')
+        manager = new_test_user(self.env, login='jewelos_counter_manager', password=secrets.token_urlsafe(24),
+                                groups='base.group_user,point_of_sale.group_pos_manager',
+                                company_id=self.env.company.id)
+        employee = new_test_user(self.env, login='jewelos_counter_employee', password=secrets.token_urlsafe(24),
+                                 groups='base.group_user', company_id=self.env.company.id)
+        self.assertIn(menu.id, self.env['ir.ui.menu'].with_user(manager)._visible_menu_ids())
+        self.assertNotIn(menu.id, self.env['ir.ui.menu'].with_user(employee)._visible_menu_ids())

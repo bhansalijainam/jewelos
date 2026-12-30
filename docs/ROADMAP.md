@@ -76,10 +76,12 @@ take repairs in properly.
   - weight in, photos and the stated problem;
   - the estimate and the promised date.
   The job then moves through *Received → At karigar → Ready → Delivered*. Weight out is
-  recorded on return, and delivery is billed at the counter.
+  recorded on return, and the repair is invoiced from the ticket (owner's choice,
+  2026-12-30). Delivery needs the invoice or a manager's approval.
 - **Built on:** `repair`, `point_of_sale`.
 - **Custom:** a `jewelry_repair` addon for the weight in/out, the karigar assignment, the
-  printed ticket and a weight-difference warning.
+  printed ticket and a weight-difference warning. The tolerance is a setting; until the
+  owner decides it, any difference needs a manager note.
 - **Done when:**
   - a repair taken in, sent out, returned and delivered keeps an audit trail;
   - weight out differing from weight in raises a warning;

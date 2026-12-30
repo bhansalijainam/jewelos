@@ -166,5 +166,19 @@ def seed_demo(env, credentials, expected_database='jewelos_demo'):
         for product in products:
             if not product.available_in_pos:
                 product.available_in_pos = True
+    if 'is_karigar' in env['res.partner']._fields:
+        # Repairs intake (jewelry_repair): one ticket just received, one at the karigar.
+        karigar, _ = ensure('karigar_1', 'res.partner', {
+            'name': 'Fictional Karigar Workshop', 'is_karigar': True,
+            'email': 'fictional.karigar@example.com', 'company_id': company.id})
+        for index, (status, issue, weight) in enumerate([
+                ('received', 'Fictional: loose stone on a ring, check all prongs', 5.200),
+                ('at_karigar', 'Fictional: resize ring from 12 to 14', 6.200)], 1):
+            repair, created = ensure(f'repair_{index}', 'repair.order', {
+                'partner_id': customers[index - 1].id, 'issue_description': issue, 'weight_in_g': weight,
+                'estimate_amount': 1500 * index, 'karigar_id': karigar.id, 'company_id': company.id,
+                'schedule_date': fields.Datetime.now()})
+            if created and status == 'at_karigar':
+                repair.action_send_to_karigar()
     env.cr.commit()
     print('PASS: fictional fixtures present: 15 jewelry products, 10 customers, 12 enquiries, 3 salespeople and 1 manager; sold stock not reset')

@@ -17,7 +17,7 @@ import sys
 import time
 from urllib.parse import unquote, urlsplit
 
-ADDONS = 'jewelry_inventory,jewelry_enquiry_crm,jewelry_shopify,jewelry_pos'
+ADDONS = 'jewelry_inventory,jewelry_enquiry_crm,jewelry_shopify,jewelry_pos,jewelry_repair'
 SEED = Path('/opt/jewelos/demo_seed.py')
 RUNTIME = Path(os.environ.get('JEWELOS_RUNTIME', '/tmp/jewelos'))
 ACCOUNTS = {

@@ -20,6 +20,7 @@ flowchart LR
 | jewelry_enquiry_crm | jewelry_inventory, sale_crm, sale_management | Budget, follow-up date, preferences, candidate product links and native CRM form/action |
 | jewelry_shopify | jewelry_inventory, sale_stock | Shopify store/listing models; free-stock push on quant changes; idempotent order import; HMAC webhook; fulfilment queue; one cron. All Shopify wire format isolated in services/shopify_adapter.py (unverified). See SHOPIFY.md |
 | jewelry_pos | jewelry_inventory, jewelry_shopify, point_of_sale | Counter billing at the tag price; loads category/metal/purity/net weight into POS and shows "18K · 4.800 g" on tiles. Stock updates in real time (Odoo default), so a counter sale reaches Shopify via the existing quant hooks |
+| jewelry_repair | repair, jewelry_inventory, sale_management, account | Repair tickets on native repair.order for a customer's own piece (no product, so no stock moves): weight in/out, karigar, jewellery status, tolerance check with manager note, invoice via native quotation → order → posted invoice, delivery guard, printed ticket, Sales → Repairs menu for counter staff. Native End Repair is blocked while at the karigar |
 
 Native fields own product name, SKU/default_code, item identifier/barcode, price/cost,
 image, vendors, quantity and stock availability. Metadata lives on product.template and

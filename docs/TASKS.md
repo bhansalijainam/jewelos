@@ -42,7 +42,7 @@ One small PR each, test-first. Blocked items wait on the client decisions listed
 | Shopify import applies GST instead of clearing taxes | Blocked: GST setup | Updated import test |
 | Payment methods (cash, UPI, card terminal) | Blocked: terminal provider | Split-payment session close test |
 | Manager-approved discount limit | Blocked: discount limits | Over-limit blocked without PIN, allowed with it |
-| jewelry_repair: ticket, weight in/out, karigar, statuses, counter billing | To do (tolerance to confirm) | Lifecycle test with audit trail and weight-difference warning, as non-admin |
+| jewelry_repair: ticket (problem, photos, weight in, estimate, promised date), karigar, statuses Received → At karigar → Ready → Delivered, weight check (tolerance setting, default any difference; manager note to accept), invoice from the repair, delivery needs invoice or manager override, printed ticket, Sales → Repairs menu for counter staff | Done (`jewelry_repair`) | 9 Odoo tests as salesperson/manager (RED 6 errors: no repair access for counter staff; then menu and End Repair bypass each RED → GREEN); browser: list, status bar, buttons, ticket PDF |
 | End-of-day report by salesperson and category | To do | Session totals match day's sales |
 
 ## Recommended Sprint 2, after client feedback

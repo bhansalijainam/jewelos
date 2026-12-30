@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="repair_order_form_jewelry" model="ir.ui.view">
+        <field name="name">repair.order.form.jewelry</field>
+        <field name="model">repair.order</field>
+        <field name="inherit_id" ref="repair.view_repair_order_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_send_to_karigar" type="object" string="Send to karigar" class="btn-primary"
+                        invisible="jewelry_status != 'received'"/>
+                <button name="action_back_from_karigar" type="object" string="Back from karigar" class="btn-primary"
+                        invisible="jewelry_status != 'at_karigar'"/>
+                <button name="action_create_invoice" type="object" string="Create invoice"
+                        invisible="invoice_id or jewelry_status in ('received', 'delivered')"
+                        groups="account.group_account_invoice"/>
+                <button name="action_deliver" type="object" string="Deliver" class="btn-primary"
+                        invisible="jewelry_status != 'ready'"/>
+                <button name="%(action_report_repair_ticket)d" type="action" string="Print ticket"/>
+            </xpath>
+            <!-- Native "End Repair" exists twice (with and without unfinished parts). -->
+            <xpath expr="(//button[@name='action_repair_end'])[1]" position="attributes">
+                <attribute name="invisible">jewelry_status != False</attribute>
+            </xpath>
+            <xpath expr="(//button[@name='action_repair_end'])[2]" position="attributes">
+                <attribute name="invisible">jewelry_status != False</attribute>
+            </xpath>
+            <xpath expr="//button[@name='action_repair_start']" position="attributes">
+                <attribute name="invisible">jewelry_status != False</attribute>
+            </xpath>
+            <xpath expr="//field[@name='state'][@widget='statusbar']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//header" position="inside">
+                <field name="jewelry_status" widget="statusbar" statusbar_visible="received,at_karigar,ready,delivered"/>
+            </xpath>
+            <xpath expr="//notebook" position="before">
+                <group string="Jewellery repair">
+                    <group>
+                        <field name="issue_description" placeholder="What the customer reports, e.g. loose stone, resize to 14"/>
+                        <field name="karigar_id" options="{'no_quick_create': True}"/>
+                        <field name="estimate_amount"/>
+                        <field name="invoice_id" invisible="not invoice_id"/>
+                    </group>
+                    <group>
+                        <field name="weight_in_g"/>
+                        <field name="weight_out_g" invisible="jewelry_status == 'received'"/>
+                        <field name="weight_difference_g" invisible="not weight_out_g"
+                               decoration-danger="weight_warning"/>
+                        <field name="weight_note" invisible="jewelry_status != 'at_karigar' and not weight_note"
+                               placeholder="Manager: explain a weight change beyond tolerance"/>
+                        <field name="weight_warning" invisible="not weight_warning"/>
+                        <field name="delivery_override" invisible="jewelry_status != 'ready'"/>
+                    </group>
+                </group>
+                <field name="photo_ids" widget="many2many_binary" string="Photos at intake"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="repair_order_list_jewelry" model="ir.ui.view">
+        <field name="name">repair.order.list.jewelry</field>
+        <field name="model">repair.order</field>
+        <field name="inherit_id" ref="repair.view_repair_order_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <field name="karigar_id" optional="show"/>
+                <field name="jewelry_status" widget="badge" optional="show"
+                       decoration-info="jewelry_status == 'received'" decoration-warning="jewelry_status == 'at_karigar'"
+                       decoration-success="jewelry_status in ('ready', 'delivered')"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_partner_form_karigar" model="ir.ui.view">
+        <field name="name">res.partner.form.karigar</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='category_id']" position="after">
+                <field name="is_karigar"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="res_config_settings_repair_tolerance" model="ir.ui.view">
+        <field name="name">res.config.settings.repair.tolerance</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="stock.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//block[@name='operations_setting_container']" position="inside">
+                <setting id="repair_weight_tolerance" string="Repair weight tolerance"
+                         help="Weight change allowed on a repaired piece before a manager note is required. 0 warns on any change.">
+                    <field name="repair_weight_tolerance_g"/> g
+                </setting>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Counter staff (salespeople) reach repair tickets from Sales; the native Repairs app
+         menu is limited to stock users. -->
+    <menuitem id="menu_jewelry_repairs" name="Repairs" parent="sale.sale_menu_root"
+              action="repair.action_repair_order_tree" sequence="35"
+              groups="sales_team.group_sale_salesman"/>
+</odoo>

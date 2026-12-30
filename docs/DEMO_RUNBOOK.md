@@ -72,6 +72,30 @@ If the primary ring was already sold, use the native return procedure below firs
    JewelOS has no separate inventory deduction field or custom stock engine.
 5. Return to CRM and click Won for the opportunity. Marking Won is a native, explicit step.
 
+## 7. Sell at the counter (Point of Sale)
+1. As an administrator or POS manager, open Point of Sale → **Fictional Showroom** → Open Register.
+2. Each tile shows the piece's purity and net weight (for example "18K · 4.800 g").
+3. Search or scan the tag (`DEMO-ITEM-0001` style identifier) and add the piece.
+4. Before selling, check the piece is not reserved for an enquiry: in this release the
+   counter does not stop a reserved piece being sold (open decision on hold rules).
+5. Pay in cash. The piece leaves free stock at once and, with Shopify connected, is
+   marked to drop to 0 online.
+6. End of day: close the register with the cash count; Point of Sale → Reporting →
+   **Daily sales** shows today's totals by salesperson and category.
+Selling a fictional piece here reduces demo stock; reset it with a native return as below.
+
+## 8. Take in a repair
+1. As a salesperson, open **Sales → Repairs** → New.
+2. Choose the fictional customer, describe the problem, add intake photos, weight in
+   (to 0.001 g), the estimate and the promised date (Scheduled Date), and the karigar.
+3. **Print ticket** for the customer. **Send to karigar** moves it to *At karigar*.
+4. When it comes back, enter the weight out and click **Back from karigar**. Any weight
+   change beyond the tolerance (Settings → Inventory → Repair weight tolerance; 0 means
+   any change) needs a manager's note before it can be accepted.
+5. A manager with invoicing rights clicks **Create invoice**; then **Deliver** hands it
+   back. Delivering without an invoice needs a manager's approval.
+The demo seed includes one received and one at-karigar fictional repair.
+
 ## Reset after rehearsal (manager only)
 Keep the sales order and delivery as evidence. For the fictional ring that was delivered,
 open that completed Delivery, click Return, keep the returned ring quantity at 1 and create

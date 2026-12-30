@@ -37,13 +37,13 @@ activities, useful tags/lost reasons and reporting before expanding infrastructu
 One small PR each, test-first. Blocked items wait on the client decisions listed in ROADMAP.md.
 | Task | State | Verification |
 |---|---|---|
-| Install and configure POS for jewellery: tag-scan sale at fixed price, free stock → 0, Shopify binding marked | To do | Odoo test: POS order reduces free qty and marks binding pending |
+| Install and configure POS for jewellery: tag-scan sale at fixed price, free stock → 0, Shopify binding marked; tiles show purity and net weight | Done (`jewelry_pos`) | 4 Odoo tests (1 RED → GREEN; 3 already held on existing code); browser: 15/15 tiles show the line, 0 errors |
 | GST setup: l10n_in, HSN/tax defaults per category, invoice GSTIN | Blocked: client GST details | Tests: in-state CGST/SGST and out-of-state IGST totals |
 | Shopify import applies GST instead of clearing taxes | Blocked: GST setup | Updated import test |
 | Payment methods (cash, UPI, card terminal) | Blocked: terminal provider | Split-payment session close test |
 | Manager-approved discount limit | Blocked: discount limits | Over-limit blocked without PIN, allowed with it |
-| jewelry_repair: ticket, weight in/out, karigar, statuses, counter billing | To do (tolerance to confirm) | Lifecycle test with audit trail and weight-difference warning, as non-admin |
-| End-of-day report by salesperson and category | To do | Session totals match day's sales |
+| jewelry_repair: ticket (problem, photos, weight in, estimate, promised date), karigar, statuses Received → At karigar → Ready → Delivered, weight check (tolerance setting, default any difference; manager note to accept), invoice from the repair, delivery needs invoice or manager override, printed ticket, Sales → Repairs menu for counter staff | Done (`jewelry_repair`) | 9 Odoo tests as salesperson/manager (RED 6 errors: no repair access for counter staff; then menu and End Repair bypass each RED → GREEN); browser: list, status bar, buttons, ticket PDF |
+| End-of-day report by salesperson and category | Done (`jewelry_pos`, Point of Sale → Reporting → Daily sales) | 2 Odoo tests (RED: action/menu missing → GREEN): totals equal the session's paid orders; menu for POS managers only; browser loads with Today filter |
 
 ## Recommended Sprint 2, after client feedback
 | Priority | Small task | Independently testable outcome |

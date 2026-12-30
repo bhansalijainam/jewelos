@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <!-- Show "18K · 4.800 g" under the name on jewellery tiles only. -->
+    <t t-name="jewelry_pos.ProductCard" t-inherit="point_of_sale.ProductCard" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('product-content')]" position="after">
+            <div t-if="props.product and props.product.jewelry_category and props.product.purity"
+                 class="jewelry-specs px-2 pb-1 small text-muted text-truncate"
+                 t-attf-title="Purity and net metal weight">
+                <t t-esc="props.product.purity.toUpperCase()"/>
+                <t t-if="props.product.net_metal_weight"> · <t t-esc="props.product.net_metal_weight.toFixed(3)"/> g</t>
+            </div>
+        </xpath>
+    </t>
+</templates>

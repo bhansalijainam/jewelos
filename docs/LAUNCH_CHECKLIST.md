@@ -66,4 +66,12 @@ under Evidence.
 - **Website in a browser** at 1440 px light and dark, and 390 px phone: no horizontal
   overflow, all images loaded after scrolling, no page errors.
 
-Live URLs: not deployed yet. Add the launch-check output here once they are.
+Website live (2026-12-30): **https://jewelos-website.vercel.app**. This is Vercel project
+`jewelos-website`, deployed from `main` at `344d576` as a production deploy. Vercel's GitHub
+app is now connected, so each merge to `main` redeploys the site.
+- `launch_check.py site`: HTTPS, home page, security headers and assets pass (7 of 8).
+  **NOT READY** only because the demo contact address is still `CONTACT_EMAIL`.
+- Chromium at 1440 px and 390 px: 0 px horizontal overflow, 0 broken images, display font
+  loaded, and 0 console, CSP or page errors.
+
+App on Render: not deployed yet.

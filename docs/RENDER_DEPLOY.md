@@ -34,6 +34,11 @@ database listing are disabled. Default `admin/admin` never works on the hosted i
 Optional Shopify connection: set `SHOPIFY_SHOP`, `SHOPIFY_ACCESS_TOKEN`, `SHOPIFY_API_SECRET`
 (and `SHOPIFY_LOCATION_ID`) in Environment; see [SHOPIFY.md](SHOPIFY.md).
 
+Fictional demo data, including the "Fictional Showroom" POS and the two demo repairs, is seeded
+on the **first boot only**. Redeploying onto an existing database installs new apps (for
+example `jewelry_pos` and `jewelry_repair`) but does not add that demo data. Create a POS
+configuration in Point of Sale → Configuration if needed.
+
 To rotate a password, edit its env var and redeploy: the launcher re-applies all five on
 each boot. To use a custom domain, add it in Render and set `PUBLIC_URL=https://…`.
 To stop sharing, suspend the web service; delete both resources when finished.

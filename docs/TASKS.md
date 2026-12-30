@@ -37,7 +37,7 @@ activities, useful tags/lost reasons and reporting before expanding infrastructu
 One small PR each, test-first. Blocked items wait on the client decisions listed in ROADMAP.md.
 | Task | State | Verification |
 |---|---|---|
-| Install and configure POS for jewellery: tag-scan sale at fixed price, free stock → 0, Shopify binding marked | To do | Odoo test: POS order reduces free qty and marks binding pending |
+| Install and configure POS for jewellery: tag-scan sale at fixed price, free stock → 0, Shopify binding marked; tiles show purity and net weight | Done (`jewelry_pos`) | 4 Odoo tests (1 RED → GREEN; 3 already held on existing code); browser: 15/15 tiles show the line, 0 errors |
 | GST setup: l10n_in, HSN/tax defaults per category, invoice GSTIN | Blocked: client GST details | Tests: in-state CGST/SGST and out-of-state IGST totals |
 | Shopify import applies GST instead of clearing taxes | Blocked: GST setup | Updated import test |
 | Payment methods (cash, UPI, card terminal) | Blocked: terminal provider | Split-payment session close test |

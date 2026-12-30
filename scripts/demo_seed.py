@@ -153,5 +153,18 @@ def seed_demo(env, credentials, expected_database='jewelos_demo'):
             'interested_product_ids': [Command.set([products[(index - 1) % 15].id,
                 products[index % 15].id])],
         })
+    if 'pos.config' in env:
+        # Showroom counter (jewelry_pos): a cash-only POS selling the fictional pieces.
+        cash_journal = env['account.journal'].search(
+            [('type', '=', 'cash'), ('company_id', '=', company.id)], limit=1)
+        if cash_journal:
+            cash, _ = ensure('pos_cash', 'pos.payment.method', {
+                'name': 'Cash', 'journal_id': cash_journal.id, 'company_id': company.id})
+            ensure('pos_showroom', 'pos.config', {
+                'name': 'Fictional Showroom', 'company_id': company.id,
+                'payment_method_ids': [Command.set([cash.id])]})
+        for product in products:
+            if not product.available_in_pos:
+                product.available_in_pos = True
     env.cr.commit()
     print('PASS: fictional fixtures present: 15 jewelry products, 10 customers, 12 enquiries, 3 salespeople and 1 manager; sold stock not reset')

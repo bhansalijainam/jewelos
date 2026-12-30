@@ -8,11 +8,13 @@ customer portal, on Odoo 18 Community. Feature availability: ODOO_FEATURE_MAP.md
 | Phase | Scope | Status |
 |---|---|---|
 | 1 | Shopify: sync (publish, free stock, orders, fulfilment) and storefront (spec page, collections, pages, menu, images) | Built offline; live store pending |
-| 2 | Showroom POS + GST: tag scan, GST invoices, UPI/card terminals, old-gold exchange, HUID | Next (user priority 2026-11-18) |
-| 3 | B2B dealer portal: dealer login, pricelists, orders, invoices | Next (user priority 2026-11-18) |
-| 4 | Gold-rate pricing: metal rate × net weight + making charge + stones + GST | Later |
-| 5 | Supply chain: purchasing, karigar job work by weight/wastage, in-house workshop | Later |
-| 6 | Customer: repairs/resizing, loyalty/gift cards, customer portal, Odoo web shop | Later |
+| 2 | Showroom counter + GST: tag-scan billing at fixed tag price, GST invoices, UPI/card, manager-approved discounts, repairs intake, end of day | Next (repairs required, 2026-12-30) |
+| 3 | B2B dealer portal: dealer login, pricelists, bulk orders, invoices and payments, credit limits | Planned |
+| 4 | Gold-rate pricing: daily rate × net weight × purity + making charge + stones + GST | Planned |
+| 5 | Supply chain: purchasing, karigar job work by weight/wastage, in-house workshop | Planned |
+| 6 | Customer & compliance: old-gold exchange, HUID, advances, loyalty, customer portal, Odoo web shop, e-invoice | Later |
+
+Feature detail, acceptance and open client decisions per phase: [ROADMAP.md](ROADMAP.md).
 
 Native Community modules behind each phase: ODOO_FEATURE_MAP.md.
 

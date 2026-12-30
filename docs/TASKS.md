@@ -33,6 +33,18 @@ activities, useful tags/lost reasons and reporting before expanding infrastructu
 | Create dev store and app (owner) | Waiting on owner | SHOPIFY_STORE_SETUP.md steps 1-2 |
 | Live publish / order / fulfil / cancel test; Render webhook delivery | To do | SHOPIFY.md live checks |
 
+## Phase 2: Showroom counter + GST (next; detail in ROADMAP.md)
+One small PR each, test-first. Blocked items wait on the client decisions listed in ROADMAP.md.
+| Task | State | Verification |
+|---|---|---|
+| Install and configure POS for jewellery: tag-scan sale at fixed price, free stock → 0, Shopify binding marked | To do | Odoo test: POS order reduces free qty and marks binding pending |
+| GST setup: l10n_in, HSN/tax defaults per category, invoice GSTIN | Blocked: client GST details | Tests: in-state CGST/SGST and out-of-state IGST totals |
+| Shopify import applies GST instead of clearing taxes | Blocked: GST setup | Updated import test |
+| Payment methods (cash, UPI, card terminal) | Blocked: terminal provider | Split-payment session close test |
+| Manager-approved discount limit | Blocked: discount limits | Over-limit blocked without PIN, allowed with it |
+| jewelry_repair: ticket, weight in/out, karigar, statuses, counter billing | To do (tolerance to confirm) | Lifecycle test with audit trail and weight-difference warning, as non-admin |
+| End-of-day report by salesperson and category | To do | Session totals match day's sales |
+
 ## Recommended Sprint 2, after client feedback
 | Priority | Small task | Independently testable outcome |
 |---|---|---|
